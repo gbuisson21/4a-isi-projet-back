@@ -22,6 +22,12 @@ class UserDao:
         
         return user
 
+    def get_user_auth_by_id(self, id:int) -> UserAuth | None:
+        query = select(UserAuth).where(UserAuth.id == id)
+        user = self.session.exec(query).first()
+
+        return user
+
 
     def create_user(self, user_register : UserRegister, password_hash : str):
         if not self.get_user_by_mail(user_register.mail):
@@ -42,6 +48,16 @@ class UserDao:
         else: 
             raise HTTPException(status_code=409, detail="Email already used !")
 
+
+    def change_password(self, id:int, new_password_hash:str):
+        user = self.get_user_auth_by_id(id)
+
+        if not user:
+            raise HTTPException(status_code=401, detail="Not logged in or old_password is wrong !")
+
+        user.password_hash = new_password_hash
+        self.session.add(user)
+        self.session.commit()
 
         
     
