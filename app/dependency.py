@@ -4,11 +4,12 @@ from fastapi import Depends, HTTPException
 from jwt import InvalidTokenError
 from sqlmodel import Session
 
+from app.dao.order_dao import OrderDao
 from app.dao.menu_dao import MenuDAO
 from app.dao.planning_dao import PlanningDao
 from app.dao.product_dao import ProductDao
 from app.database import db
-from app.models import oauth2_scheme, TokenData, User
+from app.models import oauth2_scheme, TokenData, User, Orders
 from app.services.menu_service import MenuService
 from app.services.planning_service import PlanningService
 from app.services.product_service import ProductService
@@ -17,6 +18,7 @@ from app.services.token_service import TokenService
 
 from app.dao.user_dao import UserDao
 from app.services.user_service import UserService
+from app.services.order_service import OrderService
 
 SessionDep = Annotated[Session, Depends(db.get_session)]
 
@@ -93,6 +95,18 @@ def get_hash_service() -> HashService:
     return HashService()
 
 
+
+
+def get_order_dao(session: SessionDep) -> OrderDao:
+    return OrderDao(session, get_product_dao(session), get_menu_dao(session))
+
+
+
+
+def get_order_service(session: SessionDep) -> OrderService:
+    return OrderService(get_order_dao(session))
+
+
 MenuDAODep = Annotated[MenuDAO, Depends(get_menu_dao)]
 MenuServiceDep = Annotated[MenuService, Depends(get_menu_service)]
 
@@ -112,3 +126,6 @@ HashServiceDep = Annotated[HashService, Depends(get_hash_service)]
 
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
 CurrentAdminDep = Annotated[User, Depends(get_current_admin)]
+
+OrderServiceDep = Annotated[OrderService, Depends(get_order_service)]
+
