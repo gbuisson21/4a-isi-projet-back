@@ -236,6 +236,7 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 | 3 | `POST`   | [`/api/admin/menus`](#post-apiadminmenus)                                                         | 🛡️ | Create a menu                          |
 | 3 | `PUT`    | [`/api/admin/menus/{menu_id}`](#put-apiadminmenusmenu_id)                                         | 🛡️ | Update a menu                          |
 | 3 | `DELETE` | [`/api/admin/menus/{menu_id}`](#delete-apiadminmenusmenu_id)                                      | 🛡️ | Delete a menu                          |
+| 3 | `GET`    | [`/api/admin/closures`](#get-apiadminclosures)                                                    | 🛡️ | List the closing days                  |
 | 3 | `POST`   | [`/api/admin/closures`](#post-apiadminclosures)                                                   | 🛡️ | Add a closing day                      |
 | 3 | `DELETE` | [`/api/admin/closures/{closure_id}`](#delete-apiadminclosuresclosure_id)                          | 🛡️ | Remove a closing day                   |
 | 3 | `PUT`    | [`/api/admin/users/{user_id}/lock`](#put-apiadminusersuser_idlock)                                | 🛡️ | Lock / unlock a user                   |
@@ -671,7 +672,7 @@ Update a product. Only the fields sent are modified.
 
 ### `DELETE /api/admin/products/{product_id}`
 
-Delete a product.
+Delete a product. It is a *soft delete*: the product disappears from every listing but stays in the database, because past reservations still refer to it.
 
 **Auth:** 🛡️ Admin
 
@@ -786,6 +787,31 @@ Delete a menu.
 **Response** `204 No Content`
 
 **Errors:** `404` menu not found · `409` menu is in a `pending` reservation.
+
+---
+
+### `GET /api/admin/closures`
+
+List the closing days, sorted by date. Gives the `id` needed by [`DELETE /api/admin/closures/{closure_id}`](#delete-apiadminclosuresclosure_id) (the planning only gives the reason).
+
+**Auth:** 🛡️ Admin
+
+**Query parameters**
+
+| Name | Type | Required | Description |
+|---|---|---|---|
+| `from_date` | `date` | No | Only the closing days on or after this day. |
+
+**Response** `200 OK` — `Closure[]`
+
+```json
+[
+  { "id": 2, "date": "2026-12-25", "reason": "Christmas" },
+  { "id": 3, "date": "2027-01-01", "reason": null }
+]
+```
+
+**Errors:** `422` invalid date.
 
 ---
 

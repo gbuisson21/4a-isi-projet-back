@@ -34,10 +34,7 @@ class ProductDao:
         return ProductPublic.from_db(product_with_id)
 
     def update_product(self, id_product: int, product: ProductUpdateInput):
-        db_product = self.__session.get(Product, id_product)
-
-        if not db_product:
-            raise HTTPException(status_code=404, detail="Product not found")
+        db_product = self.get_db_by_id(id_product)  # 404 si absent ou supprimé
 
         product_data = product.to_db_dict()
 
@@ -48,27 +45,29 @@ class ProductDao:
         return ProductPublic.from_db(db_product)
 
     def delete_product(self, product_id: int):
-        product = self.__session.get(Product, product_id)
+        """Suppression « douce » : le produit passe en active = 0.
 
-        if not product:
-            raise HTTPException(status_code=404, detail="Product not found")
+        Il disparaît du catalogue (toutes les lectures filtrent sur active) mais reste en base,
+        car les commandes passées (order_items) y font référence : un vrai DELETE serait
+        refusé par la clé étrangère (erreur 500).
+        """
+        product = self.get_db_by_id(product_id)  # 404 si absent ou déjà supprimé
 
-        # TODO Check si le produit est reservé
-        menus_with_product_query = select(Menu).where(col(Menu.products).any(Product.id == product_id))
+        # TODO Check si le produit est dans une réservation en attente (409, cf. API.md)
+        menus_with_product_query = select(Menu).where(Menu.active == True,  # noqa: E712
+                                                      col(Menu.products).any(Product.id == product_id))
         menus_with_product = self.__session.exec(menus_with_product_query).all()
 
         if len(menus_with_product) > 0:
             raise HTTPException(status_code=409, detail="Product used in menus, please first remove those menus")
 
-        self.__session.delete(product)
+        product.active = False
+        self.__session.add(product)
         self.__session.commit()
         return True
 
     def update_stock(self, product_id: int, product_stock: ProductStockUpdateInput):
-        db_product = self.__session.get(Product, product_id)
-
-        if not db_product:
-            raise HTTPException(status_code=404, detail="Product not found")
+        db_product = self.get_db_by_id(product_id)  # 404 si absent ou supprimé
 
         product_data = product_stock.to_db_dict()
 

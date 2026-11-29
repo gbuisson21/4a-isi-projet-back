@@ -120,15 +120,16 @@ class PlanningDay(SQLModel):
 
 
 class ClosurePublic(SQLModel):
+    """Format `Closure` d'API.md : { id, date, reason }."""
     id: int
-    closure_date: date
+    date: datetime.date
     reason: str | None = None
 
     @classmethod
-    def from_db(self, closure: Closure) -> "ClosurePublic":
-        return self(
+    def from_db(cls, closure: Closure) -> "ClosurePublic":
+        return cls(
             id=closure.id,
-            closure_date=closure.closing_date,
+            date=closure.closing_date,
             reason=closure.reason)
 
 
@@ -346,7 +347,7 @@ class MenuUpdateInput(SQLModel):
 
 class ClosureInput(SQLModel):
     date: str
-    reason: str | None
+    reason: str | None = None
 
     @field_validator("date")
     @classmethod
