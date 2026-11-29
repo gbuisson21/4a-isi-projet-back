@@ -66,7 +66,8 @@ class User(SQLModel, table=True):
     name: str
     admin: bool
     locked: bool
-    created_at: datetime.datetime
+    created_at: datetime.datetime = Field(
+        default_factory=lambda: datetime.datetime.now(datetime.timezone.utc))
 
     def data(self):
         return {"id": self.id, "name": self.name, "admin": self.admin, "locked": self.locked,
@@ -144,14 +145,14 @@ class TokenData(SQLModel):
 
 
 class UserRegister(SQLModel):
-    name: str
+    username: str
 
-    @field_validator("name")
+    @field_validator("username")
     @classmethod
-    def name_validator(cls, v):
+    def username_validator(cls, v):
         v = v.strip()
-        if len(v) < 3:
-            raise ValueError("Username is to short")
+        if not 3 <= len(v) <= 30:
+            raise ValueError("Username must be between 3 and 30 characters")
         return v
 
 

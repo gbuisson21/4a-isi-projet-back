@@ -17,10 +17,14 @@ class ProductDao:
 
     def get_by_id(self, product_id: int):
         """Détail d'un produit."""
+        return ProductPublic.from_db(self.get_db_by_id(product_id))
+
+    def get_db_by_id(self, product_id: int) -> Product:
+        """Produit actif de la table (pour les relations, ex. produits d'un menu) ; 404 sinon."""
         product = self.__session.get(Product, product_id)
         if product is None or not product.active:
             raise HTTPException(status_code=404, detail="Product not found")
-        return ProductPublic.from_db(product)
+        return product
 
     def create_product(self, product: ProductInput) -> ProductPublic:
         product_with_id = Product(name=product.name, price_cents=round(product.price * 100), stock=product.stock)
