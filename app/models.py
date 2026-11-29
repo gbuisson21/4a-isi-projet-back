@@ -1,4 +1,5 @@
 """Modèles SQLModel : correspondent aux tables de 4a-isi-projet-db/tables.sql."""
+import datetime
 from datetime import date
 from typing import Any
 
@@ -65,9 +66,11 @@ class User(SQLModel, table=True):
     name: str
     admin: bool
     locked: bool
+    created_at: datetime.datetime
 
     def data(self):
-        return {"id": self.id, "name": self.name, "admin": self.admin, "locked": self.locked}
+        return {"id": self.id, "name": self.name, "admin": self.admin, "locked": self.locked,
+                "created_at": self.created_at.isoformat()}
 
     def user_token_data(self):
         if self.admin:
@@ -75,8 +78,8 @@ class User(SQLModel, table=True):
         else:
             role = "user"
 
-        return {"id": self.id, "sub": self.name, "admin": self.admin, "locked": self.locked, "role": role}
-    
+        return {"id": self.id, "sub": self.name, "admin": self.admin, "locked": self.locked,
+                "created_at": self.created_at.isoformat(), "role": role}
 
 
 # ---------- Modèles de réponse (format d'API.md, prix en euros) ----------
@@ -162,10 +165,10 @@ class LoginResponse(SQLModel):
     token_type: str = "bearer"
     role: str
 
-    
+
 class UserChangePassword(SQLModel):
-    old_password : str
-    new_password : str
+    old_password: str
+    new_password: str
 
 
 class RegisterResponse(SQLModel):
@@ -175,6 +178,24 @@ class RegisterResponse(SQLModel):
 
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/user/login")
+
+
+class UserPublic(SQLModel):
+    id: int
+    username: str
+    role: str
+    is_locked: bool
+    created_at: datetime.datetime
+
+    @classmethod
+    def from_db(self, user: User) -> "UserPublic":
+        return UserPublic(
+            id=user.id,
+            username=user.name,
+            role="admin" if user.admin else "user",
+            is_locked=user.locked,
+            created_at=user.created_at,
+        )
 
 
 # ---------- Modèles d'entrée (format d'API.md, prix en euros) ----------

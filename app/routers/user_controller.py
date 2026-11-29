@@ -25,5 +25,8 @@ def login_user(user_login: UserLogin, service: UserServiceDep):
 def change_password_user(passwords: UserChangePassword, service: UserServiceDep, user: CurrentUserDep):
     if user.id:
         service.change_password(user.id, passwords)
-     
-   
+
+
+@router.get("/user/profile", status_code=200)
+def profile(service: UserServiceDep, user: CurrentUserDep):
+    return service.get_profile(user)
