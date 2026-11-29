@@ -42,6 +42,14 @@ class PlanningDao:
             day += timedelta(days=1)
         return planning
 
+    def list_closures(self, from_date: date | None = None) -> list[ClosurePublic]:
+        """Fermetures triées par date (à partir de `from_date` si fournie)."""
+        query = select(Closure)
+        if from_date is not None:
+            query = query.where(Closure.closing_date >= from_date)
+        closures = self.__session.exec(query.order_by(Closure.closing_date)).all()
+        return [ClosurePublic.from_db(c) for c in closures]
+
     def create_closure(self, closure: ClosureInput) -> ClosurePublic:
         closure_this_day_query = select(Closure).where(Closure.closing_date == date.fromisoformat(closure.date))
         closure_this_day = self.__session.exec(closure_this_day_query).all()
