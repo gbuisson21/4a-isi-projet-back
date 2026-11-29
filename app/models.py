@@ -70,7 +70,13 @@ class User(SQLModel, table=True):
         return {"id": self.id, "name": self.name, "admin": self.admin, "locked": self.locked}
 
     def user_token_data(self):
-        return {"id": self.id, "sub": self.name, "admin": self.admin, "locked": self.locked}
+        if self.admin:
+            role = "admin"
+        else:
+            role = "user"
+
+        return {"id": self.id, "sub": self.name, "admin": self.admin, "locked": self.locked, "role": role}
+    
 
 
 # ---------- Modèles de réponse (format d'API.md, prix en euros) ----------
@@ -141,10 +147,16 @@ class UserRegister(SQLModel):
 
 
 class UserLogin(SQLModel):
-    mail: str
+    username: str
     password: str
 
 
+class LoginResponse(SQLModel):
+    access_token: str
+    token_type: str = "bearer"
+    role: str
+
+    
 class UserChangePassword(SQLModel):
     old_password : str
     new_password : str

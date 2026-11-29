@@ -10,7 +10,7 @@ class UserDao:
     def __init__(self, session: Session):
         self.session = session
 
-    def get_user_by_mail(self, username :str) -> UserAuth| None:
+    def get_auth_by_username(self, username :str) -> UserAuth| None:
         query = select(UserAuth).where(UserAuth.username == username)
         user = self.session.exec(query).first()
         
@@ -30,7 +30,7 @@ class UserDao:
 
 
     def create_user(self, user_register : UserRegister, password_hash : str):
-        if not self.get_user_by_mail(user_register.mail):
+        if not self.get_auth_by_username(user_register.mail):
             user = User(name=user_register.name , admin=False, locked=False)
             self.session.add(user)
             self.session.commit()

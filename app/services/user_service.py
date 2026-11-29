@@ -3,7 +3,7 @@ from app.models import UserRegister, UserLogin, UserChangePassword
 from app.services.token_service import TokenService
 from fastapi import HTTPException
 from app.services.hash_service import HashService
-
+from app.models import LoginResponse
 
 class UserService:
     def __init__(self, dao : UserDao, token_service : TokenService, hash_service : HashService) -> None:
@@ -19,26 +19,35 @@ class UserService:
         return self.token_service.create_token(user)
 
 
-    def login(self, user_login : UserLogin):
-        user_auth = self.dao.get_user_by_mail(user_login.mail)
+    def login(self, user_login: UserLogin):
+        user_auth = self.dao.get_auth_by_username(user_login.username)
         if not user_auth:
-            #user existe pas 
-            raise HTTPException(status_code=401, detail="Mail or password incorrect !")
-
+            raise HTTPException(status_code=401, detail="Username or password incorrect !")
 
         same = self.hash_service.check_hash(user_login.password, user_auth.password_hash)
-
         if not same:
-            raise HTTPException(status_code=401, detail="Mail or password incorrect !")
+            raise HTTPException(status_code=401, detail="Username or password incorrect !")
 
-        if user_auth.id:
-            user = self.dao.get_user_by_id(user_auth.id)
-            if user:
-                return self.token_service.create_token(user)
+        user = self.dao.get_user_by_id(user_auth.id)
+        if not user:
+            raise HTTPException(status_code=401, detail="Username or password incorrect !")
+
+        if user.locked:
+            raise HTTPException(status_code=403, detail="Account locked")
+
+
+        if user.admin:
+            role = "admin"
+        else:
+            role = "user"
+        token = self.token_service.create_token(user)
+
+        return LoginResponse(access_token=token, role=role)
 
 
     def change_password(self, id:int , passwords:UserChangePassword):
         #check que old_password est le bon
+
         user = self.dao.get_user_auth_by_id(id)
 
         if not user:

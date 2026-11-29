@@ -29,13 +29,7 @@ def create_user(user_register : UserRegister, service  : UserServiceDep):
     return service.register(user_register)
 
 @router.post("/user/login")
-def login_user(user_login : UserLogin, service  : UserServiceDep):
-    try:
-        info = validate_email(user_login.mail)
-
-    except EmailNotValidError as e:
-        raise HTTPException(status_code=417, detail="Bad Email")
-
+def login_user(user_login: UserLogin, service: UserServiceDep):
     return service.login(user_login)
 
 
