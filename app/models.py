@@ -78,7 +78,7 @@ class User(SQLModel, table=True):
         else:
             role = "user"
 
-        return {"id": self.id, "sub": self.name, "admin": self.admin, "locked": self.locked,
+        return {"id": self.id, "sub": self.name, "locked": self.locked,
                 "created_at": self.created_at.isoformat(), "role": role}
 
 
