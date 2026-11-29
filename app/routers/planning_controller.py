@@ -7,7 +7,7 @@ from app.models import PlanningDay
 
 MAX_PLANNING_DAYS = 366  # évite qu'un client demande un planning de plusieurs années
 
-router = APIRouter(prefix="/api/", tags=["planning"])
+router = APIRouter(prefix="/api", tags=["planning"])
 
 @router.get("/planning", response_model=list[PlanningDay])
 def get_planning(service: PlanningServiceDep, start_date: date | None = None, end_date: date | None = None):

@@ -12,7 +12,7 @@ class MenuService:
         self.__dao = dao
         self.__token_service = token_service
 
-    def get_by_date(self, date: date, page: int, size: int):
+    def get_by_date(self, date: date | None, page: int, size: int):
         return self.__dao.get_by_date(date, page, size)
 
     def get_by_id(self, menu_id: int):
