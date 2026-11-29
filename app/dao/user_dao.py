@@ -1,7 +1,7 @@
 from fastapi import HTTPException
 from sqlmodel import select, Session
 
-from app.models import User, UserRegister, UserAuth, UserPublic
+from app.models import User, UserRegister, UserAuth, UserPublic, LockInput
 
 
 class UserDao:
@@ -65,8 +65,8 @@ class UserDao:
         )
         return self.session.exec(query).all()  # liste de tuples (User, UserAuth)
 
-    def lock_user(self, user: User):
-        user.locked = True
+    def lock_user(self, user: User, lock: LockInput):
+        user.locked = lock.locked
         self.session.add(user)
         self.session.commit()
         self.session.refresh(user)
