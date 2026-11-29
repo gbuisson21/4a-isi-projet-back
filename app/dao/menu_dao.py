@@ -36,7 +36,7 @@ class MenuDAO:
         return menus
 
     def create_menu(self, menu: MenuInput):
-        products = [self.__product_dao.get_by_id(product_id) for product_id in menu.product_ids]
+        products = [self.__product_dao.get_db_by_id(product_id) for product_id in menu.product_ids]
         menu_db = Menu(name=menu.name, products=products, start_date=menu.start_date, end_date=menu.end_date,
                        price_cents=round(menu.price * 100))
 
@@ -51,11 +51,13 @@ class MenuDAO:
             raise HTTPException(status_code=404, detail="Menu not found")
 
         menu_data = menu.to_db_dict()
-
-        if menu.product_ids:
-            menu_data["products"] = [self.__product_dao.get_by_id(product_id) for product_id in menu.product_ids]
+        menu_data.pop("product_ids", None)  # pas une colonne : géré via la relation ci-dessous
 
         menu_db.sqlmodel_update(menu_data)
+
+        # sqlmodel_update ignore les relations : on remplace la liste de produits directement
+        if menu.product_ids:
+            menu_db.products = [self.__product_dao.get_db_by_id(product_id) for product_id in menu.product_ids]
         self.__session.add(menu_db)
         self.__session.commit()
         self.__session.refresh(menu_db)

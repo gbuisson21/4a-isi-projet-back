@@ -9,4 +9,3 @@ PyJWT
 python-dotenv
 starlette
 BetterPassphrase
-argon2
