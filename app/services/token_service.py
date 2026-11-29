@@ -1,14 +1,9 @@
-from typing import Annotated
-
 import jwt
-from fastapi import Depends, HTTPException
 from jwt import InvalidTokenError
-from starlette import status
 
-from app.models import User, TokenData, oauth2_scheme
+from app.models import User, TokenData
 import os
 import datetime
-
 
 class TokenService:
     def __init__(self) -> None:
@@ -49,15 +44,3 @@ class TokenService:
         except (KeyError, ValueError):
             raise InvalidTokenError()
 
-
-    def get_current_user(self, token: Annotated[str, Depends(oauth2_scheme)]):
-        credentials_exception = HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Could not validate credentials",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
-        try:
-            token_data = self.parse_token(token)
-        except InvalidTokenError:
-            raise credentials_exception
-        return User(name=token_data.name, admin=token_data.admin, locked=token_data.locked)

@@ -8,7 +8,7 @@ from app.dao.menu_dao import MenuDAO
 from app.dao.planning_dao import PlanningDao
 from app.dao.product_dao import ProductDao
 from app.database import db
-from app.models import oauth2_scheme, TokenData
+from app.models import oauth2_scheme, TokenData, User
 from app.services.menu_service import MenuService
 from app.services.planning_service import PlanningService
 from app.services.product_service import ProductService
@@ -26,7 +26,7 @@ def get_menu_dao(session: SessionDep) -> MenuDAO:
 
 
 def get_menu_service(session: SessionDep) -> MenuService:
-    return MenuService(get_menu_dao(session), get_token_service())
+    return MenuService(get_menu_dao(session))
 
 
 def get_product_dao(session: SessionDep) -> ProductDao:
@@ -34,7 +34,7 @@ def get_product_dao(session: SessionDep) -> ProductDao:
 
 
 def get_product_service(session: SessionDep) -> ProductService:
-    return ProductService(get_product_dao(session), get_token_service())
+    return ProductService(get_product_dao(session))
 
 
 def get_planning_dao(session: SessionDep) -> PlanningDao:
@@ -42,7 +42,7 @@ def get_planning_dao(session: SessionDep) -> PlanningDao:
 
 
 def get_planning_service(session: SessionDep) -> PlanningService:
-    return PlanningService(get_planning_dao(session), get_token_service())
+    return PlanningService(get_planning_dao(session))
 
 
 def get_token_service() -> TokenService:
@@ -57,6 +57,9 @@ def get_user_service(session: SessionDep) -> UserService:
     return UserService(dao=get_user_dao(session=session), token_service=get_token_service(),hash_service=get_hash_service())
 
 
+
+
+
 def get_token_data(token: str = Depends(oauth2_scheme)) -> TokenData:
     try:
         return get_token_service().parse_token(token)
@@ -66,6 +69,24 @@ def get_token_data(token: str = Depends(oauth2_scheme)) -> TokenData:
             detail="Token invalide ou expiré",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+def get_current_user(session : SessionDep, token_data:TokenData = Depends(get_token_data) ) -> User:
+    dao = get_user_dao(session=session)
+    user = dao.get_user_by_id(token_data.id)
+    if not user:
+        raise HTTPException(status_code=401,detail="Token invalide ou expiré",headers={"WWW-Authenticate": "Bearer"},)
+    if user.locked:
+        raise HTTPException(status_code=403,detail="Account locked")
+    
+    return user
+
+def get_current_admin(session : SessionDep, token_data:TokenData = Depends(get_token_data) ) -> User:
+    user = get_current_user(session=session, token_data=token_data)
+
+    if not user.admin:
+        raise HTTPException(status_code=403,detail="Not authorized")
+
+    return user
 
 
 def get_hash_service() -> HashService:
@@ -88,3 +109,6 @@ UserDaoDep = Annotated[UserDao, Depends(get_user_dao)]
 UserServiceDep = Annotated[UserService, Depends(get_user_service)]
 
 HashServiceDep = Annotated[HashService, Depends(get_hash_service)]
+
+CurrentUserDep = Annotated[User, Depends(get_current_user)]
+CurrentAdminDep = Annotated[User, Depends(get_current_admin)]

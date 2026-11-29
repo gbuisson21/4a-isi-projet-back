@@ -70,7 +70,13 @@ class User(SQLModel, table=True):
         return {"id": self.id, "name": self.name, "admin": self.admin, "locked": self.locked}
 
     def user_token_data(self):
-        return {"id": self.id, "sub": self.name, "admin": self.admin, "locked": self.locked}
+        if self.admin:
+            role = "admin"
+        else:
+            role = "user"
+
+        return {"id": self.id, "sub": self.name, "admin": self.admin, "locked": self.locked, "role": role}
+    
 
 
 # ---------- Modèles de réponse (format d'API.md, prix en euros) ----------
@@ -136,18 +142,36 @@ class TokenData(SQLModel):
 
 class UserRegister(SQLModel):
     name: str
-    mail: str
-    password: str
+
+    @field_validator("name")
+    @classmethod
+    def name_validator(cls, v):
+        v = v.strip()
+        if len(v) < 3:
+            raise ValueError("Username is to short")
+        return v
 
 
 class UserLogin(SQLModel):
-    mail: str
+    username: str
     password: str
 
 
+class LoginResponse(SQLModel):
+    access_token: str
+    token_type: str = "bearer"
+    role: str
+
+    
 class UserChangePassword(SQLModel):
     old_password : str
     new_password : str
+
+
+class RegisterResponse(SQLModel):
+    id: int
+    username: str
+    password: str
 
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/user/login")
