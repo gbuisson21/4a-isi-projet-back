@@ -215,33 +215,34 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 
 ## Routes overview
 
-| # | Method | Route | Auth | Description |
-|---|---|---|---|---|
-| 1 | `GET` | [`/api/menus`](#get-apimenus) | 🌐 | List menus |
-| 1 | `GET` | [`/api/menus/{menu_id}`](#get-apimenusmenu_id) | 🌐 | Get one menu |
-| 1 | `GET` | [`/api/products`](#get-apiproducts) | 🌐 | List products |
-| 1 | `GET` | [`/api/products/{product_id}`](#get-apiproductsproduct_id) | 🌐 | Get one product |
-| 1 | `GET` | [`/api/planning`](#get-apiplanning) | 🌐 | Weekly planning (menus + closing days) |
-| 2 | `POST` | [`/api/user/register`](#post-apiuserregister) | 🌐 | Create an account |
-| 2 | `POST` | [`/api/user/login`](#post-apiuserlogin) | 🌐 | Log in |
-| 2 | `PUT` | [`/api/user/change-password`](#put-apiuserchange-password) | 🔒 | Change password |
-| 2 | `GET` | [`/api/user/profile`](#get-apiuserprofile) | 🔒 | Current user profile |
-| 2 | `GET` | [`/api/user/reservations`](#get-apiuserreservations) | 🔒 | List my reservations |
-| 2 | `POST` | [`/api/user/reservations`](#post-apiuserreservations) | 🔒 | Create a reservation |
-| 2 | `DELETE` | [`/api/user/reservations/{reservation_id}`](#delete-apiuserreservationsreservation_id) | 🔒 | Cancel my reservation |
-| 3 | `POST` | [`/api/admin/products`](#post-apiadminproducts) | 🛡️ | Create a product |
-| 3 | `PUT` | [`/api/admin/products/{product_id}`](#put-apiadminproductsproduct_id) | 🛡️ | Update a product |
-| 3 | `DELETE` | [`/api/admin/products/{product_id}`](#delete-apiadminproductsproduct_id) | 🛡️ | Delete a product |
-| 3 | `PUT` | [`/api/admin/products/{product_id}/stock`](#put-apiadminproductsproduct_idstock) | 🛡️ | Set stock / availability |
-| 3 | `POST` | [`/api/admin/menus`](#post-apiadminmenus) | 🛡️ | Create a menu |
-| 3 | `PUT` | [`/api/admin/menus/{menu_id}`](#put-apiadminmenusmenu_id) | 🛡️ | Update a menu |
-| 3 | `DELETE` | [`/api/admin/menus/{menu_id}`](#delete-apiadminmenusmenu_id) | 🛡️ | Delete a menu |
-| 3 | `POST` | [`/api/admin/closures`](#post-apiadminclosures) | 🛡️ | Add a closing day |
-| 3 | `DELETE` | [`/api/admin/closures/{closure_id}`](#delete-apiadminclosuresclosure_id) | 🛡️ | Remove a closing day |
-| 3 | `PUT` | [`/api/admin/users/{user_id}/lock`](#put-apiadminusersuser_idlock) | 🛡️ | Lock / unlock a user |
-| 3 | `GET` | [`/api/admin/reservations`](#get-apiadminreservations) | 🛡️ | List all reservations |
-| 3 | `POST` | [`/api/admin/reservations/{reservation_id}/check`](#post-apiadminreservationsreservation_idcheck) | 🛡️ | Check a reservation at pickup |
-| 3 | `DELETE` | [`/api/admin/reservations/{reservation_id}`](#delete-apiadminreservationsreservation_id) | 🛡️ | Delete a reservation |
+| # | Method   | Route                                                                                             | Auth | Description                            |
+|---|----------|---------------------------------------------------------------------------------------------------|---|----------------------------------------|
+| 1 | `GET`    | [`/api/menus`](#get-apimenus)                                                                     | 🌐 | List menus                             |
+| 1 | `GET`    | [`/api/menus/{menu_id}`](#get-apimenusmenu_id)                                                    | 🌐 | Get one menu                           |
+| 1 | `GET`    | [`/api/products`](#get-apiproducts)                                                               | 🌐 | List products                          |
+| 1 | `GET`    | [`/api/products/{product_id}`](#get-apiproductsproduct_id)                                        | 🌐 | Get one product                        |
+| 1 | `GET`    | [`/api/planning`](#get-apiplanning)                                                               | 🌐 | Weekly planning (menus + closing days) |
+| 2 | `POST`   | [`/api/user/register`](#post-apiuserregister)                                                     | 🌐 | Create an account                      |
+| 2 | `POST`   | [`/api/user/login`](#post-apiuserlogin)                                                           | 🌐 | Log in                                 |
+| 2 | `PUT`    | [`/api/user/change-password`](#put-apiuserchange-password)                                        | 🔒 | Change password                        |
+| 2 | `GET`    | [`/api/user/profile`](#get-apiuserprofile)                                                        | 🔒 | Current user profile                   |
+| 2 | `GET`    | [`/api/user/reservations`](#get-apiuserreservations)                                              | 🔒 | List my reservations                   |
+| 2 | `POST`   | [`/api/user/reservations`](#post-apiuserreservations)                                             | 🔒 | Create a reservation                   |
+| 2 | `DELETE` | [`/api/user/reservations/{reservation_id}`](#delete-apiuserreservationsreservation_id)            | 🔒 | Cancel my reservation                  |
+| 3 | `POST`   | [`/api/admin/products`](#post-apiadminproducts)                                                   | 🛡️ | Create a product                       |
+| 3 | `PUT`    | [`/api/admin/products/{product_id}`](#put-apiadminproductsproduct_id)                             | 🛡️ | Update a product                       |
+| 3 | `DELETE` | [`/api/admin/products/{product_id}`](#delete-apiadminproductsproduct_id)                          | 🛡️ | Delete a product                       |
+| 3 | `PUT`    | [`/api/admin/products/{product_id}/stock`](#put-apiadminproductsproduct_idstock)                  | 🛡️ | Set stock / availability               |
+| 3 | `POST`   | [`/api/admin/menus`](#post-apiadminmenus)                                                         | 🛡️ | Create a menu                          |
+| 3 | `PUT`    | [`/api/admin/menus/{menu_id}`](#put-apiadminmenusmenu_id)                                         | 🛡️ | Update a menu                          |
+| 3 | `DELETE` | [`/api/admin/menus/{menu_id}`](#delete-apiadminmenusmenu_id)                                      | 🛡️ | Delete a menu                          |
+| 3 | `POST`   | [`/api/admin/closures`](#post-apiadminclosures)                                                   | 🛡️ | Add a closing day                      |
+| 3 | `DELETE` | [`/api/admin/closures/{closure_id}`](#delete-apiadminclosuresclosure_id)                          | 🛡️ | Remove a closing day                   |
+| 3 | `PUT`    | [`/api/admin/users/{user_id}/lock`](#put-apiadminusersuser_idlock)                                | 🛡️ | Lock / unlock a user                   |
+| 3 | `GET`    | [`/api/admin/users`](#get-apiadminusers)                                                          | 🛡️ | List all the users                     |
+| 3 | `GET`    | [`/api/admin/reservations`](#get-apiadminreservations)                                            | 🛡️ | List all reservations                  |
+| 3 | `POST`   | [`/api/admin/reservations/{reservation_id}/check`](#post-apiadminreservationsreservation_idcheck) | 🛡️ | Check a reservation at pickup          |
+| 3 | `DELETE` | [`/api/admin/reservations/{reservation_id}`](#delete-apiadminreservationsreservation_id)          | 🛡️ | Delete a reservation                   |
 
 ---
 
@@ -257,9 +258,16 @@ List the menus. Anyone can see them, without being logged in.
 
 **Query parameters**
 
-| Name | Type | Required | Description |
-|---|---|---|---|
-| `date` | `date` | No | Only return the menus available on this day (`start_date <= date <= end_date`). |
+| Name   | Type   | Required | Description                                                                     |
+| ------ | ------ | -------- | ------------------------------------------------------------------------------- |
+| `date` | `date` | No       | Only return the menus available on this day (`start_date <= date <= end_date`). |
+
+**Path parameters**
+
+| Name   | Type  | Required | Description                                     |
+| ------ | ----- | -------- | ----------------------------------------------- |
+| `page` | `int` | No       | Select the menus on the given page              |
+| `size` | `int` | No       | Set the size of a page when selecting the menus |
 
 **Response** `200 OK` — `Menu[]`
 
@@ -303,6 +311,13 @@ Get the details of one menu.
 List all the products with their stock.
 
 **Auth:** 🌐 Public
+
+**Path parameters**
+
+| Name   | Type  | Required | Description                                        |
+| ------ | ----- | -------- | -------------------------------------------------- |
+| `page` | `int` | No       | Select the products on the given page              |
+| `size` | `int` | No       | Set the size of a page when selecting the products |
 
 **Response** `200 OK` — `Product[]`
 
@@ -847,6 +862,36 @@ Lock or unlock a user account (e.g. after repeated `no_show` reservations). A lo
 
 ---
 
+### `GET /api/admin/users`
+
+Lock or unlock a user account (e.g. after repeated `no_show` reservations). A locked user can't log in or use 🔒 routes.
+
+**Auth:** 🛡️ Admin
+
+**Path parameters**
+
+| Name      | Type      | Required | Description                                           |
+|-----------|-----------|----------|-------------------------------------------------------|
+| `user_id` | `integer` | Yes      | User id (visible in the `user` field of reservations) |
+| `page`    | `int`     | No       | Select the users on the given page                    |
+| `size`    | `int`     | No       | Set the size of a page when selecting the users       |
+
+**Body**
+
+| Field | Type | Required | Description |
+|---|---|---|---|
+| `locked` | `boolean` | Yes | `true` to lock, `false` to unlock. |
+
+```json
+{ "locked": true }
+```
+
+**Response** `200 OK` — `User` (updated)
+
+**Errors:** `400` an admin can't lock an admin account · `404` user not found · `422` invalid body.
+
+---
+
 ### `GET /api/admin/reservations`
 
 List all the reservations (e.g. to prepare the orders of the day).
@@ -855,11 +900,19 @@ List all the reservations (e.g. to prepare the orders of the day).
 
 **Query parameters**
 
-| Name | Type | Required | Description |
-|---|---|---|---|
-| `pickup_date` | `date` | No | Only the reservations for this day. |
-| `status` | `enum` | No | `pending` \| `completed` \| `no_show` |
-| `user_id` | `integer` | No | Only the reservations of this user. |
+| Name          | Type      | Required | Description                           |
+| ------------- | --------- | -------- | ------------------------------------- |
+| `pickup_date` | `date`    | No       | Only the reservations for this day.   |
+| `status`      | `enum`    | No       | `pending` \| `completed` \| `no_show` |
+| `user_id`     | `integer` | No       | Only the reservations of this user.   |
+
+
+**Path parameters**
+
+| Name   | Type  | Required | Description                                     |
+| ------ | ----- | -------- | ----------------------------------------------- |
+| `page` | `int` | No       | Select the menus on the given page              |
+| `size` | `int` | No       | Set the size of a page when selecting the menus |
 
 **Response** `200 OK` — `Reservation[]`
 
