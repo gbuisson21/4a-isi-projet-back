@@ -353,3 +353,7 @@ class ClosureInput(SQLModel):
         if date.fromisoformat(v.strip()) is None:
             raise ValueError("Closure date must be in YYYY-MM-DD format")
         return v.strip()
+
+
+class LockInput(SQLModel):
+    locked: bool
