@@ -1,7 +1,7 @@
 from fastapi import HTTPException
 from sqlmodel import select, Session
 
-from app.models import User, UserRegister, UserAuth
+from app.models import User, UserRegister, UserAuth, UserPublic
 
 
 class UserDao:
@@ -55,3 +55,12 @@ class UserDao:
         user.password_hash = new_password_hash
         self.session.add(user)
         self.session.commit()
+
+    def list_users(self, page: int = 0, size: int = 50):
+        query = (
+            select(User)
+            .order_by(User.id)
+            .limit(size)
+            .offset(page * size)
+        )
+        return self.session.exec(query).all()  # liste de tuples (User, UserAuth)

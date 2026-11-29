@@ -8,19 +8,19 @@ from app.models import LoginResponse
 
 class UserService:
     def __init__(self, dao: UserDao, token_service: TokenService, hash_service: HashService) -> None:
-        self.dao = dao
+        self.__dao = dao
         self.token_service = token_service
         self.hash_service = hash_service
 
     def register(self, user_register: UserRegister):
         password = HashService.generate_password()
         password_hash = self.hash_service.hash(password)
-        user = self.dao.create_user(user_register, password_hash)
+        user = self.__dao.create_user(user_register, password_hash)
 
         return RegisterResponse(id=user.id, username=user.name, password=password)
 
     def login(self, user_login: UserLogin):
-        user_auth = self.dao.get_auth_by_username(user_login.username)
+        user_auth = self.__dao.get_auth_by_username(user_login.username)
         if not user_auth:
             raise HTTPException(status_code=401, detail="Username or password incorrect !")
 
@@ -28,7 +28,7 @@ class UserService:
         if not same:
             raise HTTPException(status_code=401, detail="Username or password incorrect !")
 
-        user = self.dao.get_user_by_id(user_auth.id)
+        user = self.__dao.get_user_by_id(user_auth.id)
         if not user:
             raise HTTPException(status_code=401, detail="Username or password incorrect !")
 
@@ -46,7 +46,7 @@ class UserService:
     def change_password(self, id: int, passwords: UserChangePassword):
         # check que old_password est le bon
 
-        user = self.dao.get_user_auth_by_id(id)
+        user = self.__dao.get_user_auth_by_id(id)
 
         if not user:
             raise HTTPException(status_code=401, detail="Not logged in or old_password is wrong !")
@@ -60,7 +60,10 @@ class UserService:
 
         password_hash = self.hash_service.hash(passwords.new_password)
 
-        self.dao.change_password(id, password_hash)
+        self.__dao.change_password(id, password_hash)
 
     def get_profile(self, user: User):
         return UserPublic.from_db(user)
+
+    def get_users(self, page: int, size: int):
+        return [UserPublic.from_db(user) for user in self.__dao.list_users(page, size)]
