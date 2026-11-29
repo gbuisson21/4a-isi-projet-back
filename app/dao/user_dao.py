@@ -64,3 +64,11 @@ class UserDao:
             .offset(page * size)
         )
         return self.session.exec(query).all()  # liste de tuples (User, UserAuth)
+
+    def lock_user(self, user: User):
+        user.locked = True
+        self.session.add(user)
+        self.session.commit()
+        self.session.refresh(user)
+
+        return user
