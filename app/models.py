@@ -1,5 +1,6 @@
 """Modèles SQLModel : correspondent aux tables de 4a-isi-projet-db/tables.sql."""
 from datetime import date
+from typing import Any
 
 from fastapi.security import OAuth2PasswordBearer
 from pydantic import field_validator, model_validator
@@ -142,6 +143,11 @@ class UserRegister(SQLModel):
 class UserLogin(SQLModel):
     mail: str
     password: str
+
+
+class UserChangePassword(SQLModel):
+    old_password : str
+    new_password : str
 
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/user/login")

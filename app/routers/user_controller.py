@@ -2,12 +2,12 @@ from fastapi import APIRouter, Depends, HTTPException
 
 
 from app.database import db
-from app.models import UserRegister, UserLogin
+from app.models import UserRegister, UserLogin, UserChangePassword
 
 from email_validator import EmailNotValidError, validate_email
 
-from app.dependency import UserServiceDep
-
+from app.dependency import UserServiceDep, get_token_data
+from app.models import TokenData
 
 router = APIRouter(prefix="/api", tags=["public"])
 
@@ -38,3 +38,9 @@ def login_user(user_login : UserLogin, service  : UserServiceDep):
         raise HTTPException(status_code=417, detail="Bad Email")
 
     return service.login(user_login)
+
+@router.put("/user/change-password", status_code=204)
+def change_password_user(passwords: UserChangePassword, service: UserServiceDep, token_data: TokenData = Depends(get_token_data)):
+    service.change_password(token_data.id, passwords)
+     
+   

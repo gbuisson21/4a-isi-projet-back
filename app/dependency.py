@@ -54,8 +54,7 @@ def get_user_dao(session: SessionDep, ) -> UserDao:
 
 
 def get_user_service(session: SessionDep) -> UserService:
-    return UserService(dao=get_user_dao(session=session), token_service=get_token_service(),
-                       hash_service=get_hash_service())
+    return UserService(dao=get_user_dao(session=session), token_service=get_token_service(),hash_service=get_hash_service())
 
 
 def get_token_data(token: str = Depends(oauth2_scheme)) -> TokenData:
