@@ -142,8 +142,14 @@ class TokenData(SQLModel):
 
 class UserRegister(SQLModel):
     name: str
-    mail: str
-    password: str
+
+    @field_validator("name")
+    @classmethod
+    def name_validator(cls, v):
+        v = v.strip()
+        if len(v) < 3:
+            raise ValueError("Username is to short")
+        return v
 
 
 class UserLogin(SQLModel):
@@ -160,6 +166,12 @@ class LoginResponse(SQLModel):
 class UserChangePassword(SQLModel):
     old_password : str
     new_password : str
+
+
+class RegisterResponse(SQLModel):
+    id: int
+    username: str
+    password: str
 
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/user/login")

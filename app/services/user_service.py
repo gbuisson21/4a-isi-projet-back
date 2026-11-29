@@ -1,5 +1,5 @@
 from app.dao.user_dao import UserDao
-from app.models import UserRegister, UserLogin, UserChangePassword
+from app.models import UserRegister, UserLogin, UserChangePassword, RegisterResponse
 from app.services.token_service import TokenService
 from fastapi import HTTPException
 from app.services.hash_service import HashService
@@ -10,13 +10,14 @@ class UserService:
         self.dao = dao
         self.token_service = token_service
         self.hash_service = hash_service
-       
+
 
     def register(self, user_register : UserRegister):
-        password_hash = self.hash_service.hash(user_register.password)
+        password = HashService.generate_password()
+        password_hash = self.hash_service.hash(password)
         user = self.dao.create_user(user_register, password_hash)
-        
-        return self.token_service.create_token(user)
+
+        return RegisterResponse(id=user.id, username=user.name, password=password)
 
 
     def login(self, user_login: UserLogin):
@@ -52,10 +53,10 @@ class UserService:
 
         if not user:
             raise HTTPException(status_code=401, detail="Not logged in or old_password is wrong !")
-        
+
         if not (self.hash_service.check_hash(passwords.old_password, user.password_hash)):
             raise HTTPException(status_code=401, detail="Not logged in or old_password is wrong !")
-        
+
         #Check si mdp > 8 et pas pareil que l'ancien
         if len(passwords.new_password) < 8 or passwords.new_password == passwords.old_password:
             raise HTTPException(status_code=400, detail="New password too short or same as the old one !")
@@ -64,8 +65,8 @@ class UserService:
 
         self.dao.change_password(id,password_hash)
 
-        
-        
 
-        
+
+
+
 
