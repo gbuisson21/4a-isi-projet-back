@@ -18,13 +18,15 @@ async def lifespan(app: FastAPI):
     yield
 
 
-app = FastAPI(title="Pol-eat-heck API", lifespan=lifespan)
+DEV = os.getenv("DEV", "false").lower() in ("1", "true", "yes")
 
-if os.environ['DEV']:
-    print("Swagger enabled")
-    app.swagger_ui_parameters = {"syntaxHighlight": True}
-    app.docs_url = "/docs"
-    app.openapi_url = "/openapi.json"
+app = FastAPI(
+    title="Pol-eat-heck API",
+    lifespan=lifespan,
+    docs_url="/docs" if DEV else None,
+    redoc_url="/redoc" if DEV else None,
+    openapi_url="/openapi.json" if DEV else None,
+)
 
 app.include_router(menu_controller.router)
 app.include_router(product_controller.router)
