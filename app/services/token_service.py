@@ -38,9 +38,9 @@ class TokenService:
         try:
             username = payload.get("sub")
             user_id = payload.get("id")
-            admin = payload.get("admin")
+            admin = payload.get("role")
             locked = payload.get("locked")
-            return TokenData(id=user_id, name=username, admin=admin, locked=locked)
+            return TokenData(id=user_id, name=username, admin=admin == "admin", locked=locked)
         except (KeyError, ValueError):
             raise InvalidTokenError()
 

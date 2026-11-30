@@ -1,6 +1,9 @@
 """Modèles SQLModel : correspondent aux tables de 4a-isi-projet-db/tables.sql."""
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
+import datetime
+from datetime import date
+from typing import Any
 
 from fastapi.security import OAuth2PasswordBearer
 from pydantic import field_validator, model_validator
@@ -66,9 +69,11 @@ class User(SQLModel, table=True):
     name: str
     admin: bool
     locked: bool
+    created_at: datetime.datetime
 
     def data(self):
-        return {"id": self.id, "name": self.name, "admin": self.admin, "locked": self.locked}
+        return {"id": self.id, "name": self.name, "admin": self.admin, "locked": self.locked,
+                "created_at": self.created_at.isoformat()}
 
     def user_token_data(self):
         if self.admin:
@@ -142,8 +147,14 @@ class TokenData(SQLModel):
 
 class UserRegister(SQLModel):
     name: str
-    mail: str
-    password: str
+
+    @field_validator("name")
+    @classmethod
+    def name_validator(cls, v):
+        v = v.strip()
+        if len(v) < 3:
+            raise ValueError("Username is to short")
+        return v
 
 
 class UserLogin(SQLModel):
@@ -180,7 +191,31 @@ class UserChangePassword(SQLModel):
     new_password: str
 
 
+class RegisterResponse(SQLModel):
+    id: int
+    username: str
+    password: str
+
+
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/user/login")
+
+
+class UserPublic(SQLModel):
+    id: int
+    username: str
+    role: str
+    is_locked: bool
+    created_at: datetime.datetime
+
+    @classmethod
+    def from_db(self, user: User) -> "UserPublic":
+        return UserPublic(
+            id=user.id,
+            username=user.name,
+            role="admin" if user.admin else "user",
+            is_locked=user.locked,
+            created_at=user.created_at,
+        )
 
 
 # ---------- Modèles d'entrée (format d'API.md, prix en euros) ----------

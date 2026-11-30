@@ -7,7 +7,8 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import FRONT_DIR
 from app.routers import menu_controller, product_controller, planning_controller, user_controller, order_controller
-from app.routers.admin import admin_product_controller, admin_menu_controller, admin_planning_controller, admin_order_controller,admin_user_controller
+from app.routers.admin import admin_product_controller, admin_menu_controller, admin_planning_controller, \
+    admin_order_controller, admin_user_controller
 
 load_dotenv()
 
@@ -35,7 +36,6 @@ app.include_router(admin_planning_controller.router)
 app.include_router(order_controller.router)
 app.include_router(admin_order_controller.router)
 app.include_router(admin_user_controller.router)
-
 
 # Front-end statique servi à la racine. Monté APRÈS les routers :
 # les routes /api/... et /docs restent prioritaires.

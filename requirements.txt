@@ -8,3 +8,5 @@ argon2-cffi
 PyJWT
 python-dotenv
 starlette
+BetterPassphrase
+argon2

@@ -12,19 +12,7 @@ router = APIRouter(prefix="/api", tags=["public"])
 
 
 @router.post("/user/register")
-def create_user(user_register: UserRegister, service: UserServiceDep):
-    try:
-        info = validate_email(user_register.mail)
-
-    except EmailNotValidError as e:
-        raise HTTPException(status_code=417, detail="Bad Email")
-
-    if len(user_register.name) < 1:
-        raise HTTPException(status_code=417, detail="Name too short")
-
-    if len(user_register.password) < 8:
-        raise HTTPException(status_code=417, detail="Password too short")
-
+def create_user(user_register : UserRegister, service  : UserServiceDep):
     return service.register(user_register)
 
 
@@ -39,6 +27,6 @@ def change_password_user(passwords: UserChangePassword, service: UserServiceDep,
         service.change_password(user.id, passwords)
 
 
-@router.get("/user/profile", response_model=UserPublic)
-def get_profile(user: CurrentUserDep):
-    return UserPublic.from_db(user)
+@router.get("/user/profile", status_code=200, response_model=UserPublic)
+def profile(service: UserServiceDep, user: CurrentUserDep):
+    return service.get_profile(user)

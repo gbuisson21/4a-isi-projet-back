@@ -1,40 +1,43 @@
 import argparse
+from datetime import datetime
 
-from pydantic import validate_email
 from sqlmodel import select
 
 from app.database import db
 from app.dependency import get_hash_service
 from app.models import User, UserAuth
+from app.services.hash_service import HashService
 
 
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("-u", help="username", required=True)
-    parser.add_argument("-p", help="password", required=True)
-    parser.add_argument("-e", help="Email", required=True)
+    parser.add_argument("-p", help="password", required=False)
     args = parser.parse_args()
 
     password_service = get_hash_service()
 
     username = args.u
 
-    email = args.e
-    validate_email(email)
+    password = args.p if args.p else HashService.generate_password()
 
-    password_hash = password_service.hash(args.p)
+    if not args.p:
+        print("No password provided, therefore this will be generated !")
+        print(f"Generated password: ${password}")
+
+    password_hash = password_service.hash(password)
 
     session_gen = db.get_session()
     session = next(session_gen)
 
     try:
-        query = select(UserAuth).where(UserAuth.username == email)
+        query = select(UserAuth).where(UserAuth.username == username)
         result = session.exec(query).first()
 
         if result:
             raise ValueError("User already exists !")
 
-        user = User(name=username, admin=True, locked=False)
+        user = User(name=username, admin=True, locked=False, created_at=datetime.now())
         session.add(user)
         session.commit()
         session.refresh(user)
@@ -42,7 +45,7 @@ def main():
         if not user.id:
             raise ValueError("Missing id !")
 
-        user_auth = UserAuth(id=user.id, username=email, password_hash=password_hash)
+        user_auth = UserAuth(id=user.id, username=username, password_hash=password_hash)
         session.add(user_auth)
         session.commit()
 
