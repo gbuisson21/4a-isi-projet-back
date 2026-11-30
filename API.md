@@ -163,7 +163,7 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 | `date`   | `date`           | Closing day.                             |
 | `reason` | `string \| null` | Optional reason (e.g. `"Bank holiday"`). |
 
-### `Reservation`
+### `Order`
 
 | Field         | Type                                | Description                                                                                      |
 |---------------|-------------------------------------|--------------------------------------------------------------------------------------------------|

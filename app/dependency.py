@@ -56,10 +56,8 @@ def get_user_dao(session: SessionDep, ) -> UserDao:
 
 
 def get_user_service(session: SessionDep) -> UserService:
-    return UserService(dao=get_user_dao(session=session), token_service=get_token_service(),hash_service=get_hash_service())
-
-
-
+    return UserService(dao=get_user_dao(session=session), token_service=get_token_service(),
+                       hash_service=get_hash_service())
 
 
 def get_token_data(token: str = Depends(oauth2_scheme)) -> TokenData:
@@ -72,21 +70,24 @@ def get_token_data(token: str = Depends(oauth2_scheme)) -> TokenData:
             headers={"WWW-Authenticate": "Bearer"},
         )
 
-def get_current_user(session : SessionDep, token_data:TokenData = Depends(get_token_data) ) -> User:
+
+def get_current_user(session: SessionDep, token_data: TokenData = Depends(get_token_data)) -> User:
     dao = get_user_dao(session=session)
     user = dao.get_user_by_id(token_data.id)
     if not user:
-        raise HTTPException(status_code=401,detail="Token invalide ou expiré",headers={"WWW-Authenticate": "Bearer"},)
+        raise HTTPException(status_code=401, detail="Token invalide ou expiré",
+                            headers={"WWW-Authenticate": "Bearer"}, )
     if user.locked:
-        raise HTTPException(status_code=403,detail="Account locked")
-    
+        raise HTTPException(status_code=403, detail="Account locked")
+
     return user
 
-def get_current_admin(session : SessionDep, token_data:TokenData = Depends(get_token_data) ) -> User:
+
+def get_current_admin(session: SessionDep, token_data: TokenData = Depends(get_token_data)) -> User:
     user = get_current_user(session=session, token_data=token_data)
 
     if not user.admin:
-        raise HTTPException(status_code=403,detail="Not authorized")
+        raise HTTPException(status_code=403, detail="Not authorized")
 
     return user
 
@@ -95,16 +96,12 @@ def get_hash_service() -> HashService:
     return HashService()
 
 
-
-
 def get_order_dao(session: SessionDep) -> OrderDao:
-    return OrderDao(session, get_product_dao(session), get_menu_dao(session))
-
-
+    return OrderDao(session)
 
 
 def get_order_service(session: SessionDep) -> OrderService:
-    return OrderService(get_order_dao(session))
+    return OrderService(get_order_dao(session), get_product_dao(session), get_menu_dao(session), get_user_dao(session))
 
 
 MenuDAODep = Annotated[MenuDAO, Depends(get_menu_dao)]
@@ -128,4 +125,3 @@ CurrentUserDep = Annotated[User, Depends(get_current_user)]
 CurrentAdminDep = Annotated[User, Depends(get_current_admin)]
 
 OrderServiceDep = Annotated[OrderService, Depends(get_order_service)]
-

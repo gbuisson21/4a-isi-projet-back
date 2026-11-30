@@ -47,3 +47,17 @@ class OrderDao:
             self.__session.add(new_order_menu)
         self.__session.commit()
         self.__session.refresh(o)
+
+    def update_stocks(self, o: OrderInput):
+        for p in o.products:
+            product = self.__product_dao.get_by_id(p.product_id)
+            stock_update = ProductStockUpdateInput(stock=product.stock - p.quantity)
+            self.__product_dao.update_stock(p.product_id, stock_update)
+
+        for m in o.menus:
+            menu = self.__menus_dao.get_by_id(m.menu_id)
+
+            for p in menu.products:
+                product = self.__product_dao.get_by_id(p.id)
+                stock_update = ProductStockUpdateInput(stock=product.stock - 1)
+                self.__product_dao.update_stock(p.id, stock_update)
