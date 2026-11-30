@@ -6,7 +6,7 @@ from app.dao.menu_dao import MenuDAO
 from app.dao.order_dao import OrderDao
 from app.dao.product_dao import ProductDao
 from app.dao.user_dao import UserDao
-from app.models import OrderLine, OrderPublic, OrderUser, OrderInput, User, OrderTokenPublic
+from app.models import OrderLine, OrderPublic, OrderUser, OrderInput, User, OrderTokenPublic, TokenOrderData
 from app.models import OrderProductInput, OrderMenuInput
 from app.services.token_service import TokenService
 
@@ -149,3 +149,21 @@ class OrderService:
         token = self.__token_service.create_order_token(order)
 
         return OrderTokenPublic(token=token)
+
+    def verify_order(self, token: OrderTokenPublic):
+        data: TokenOrderData = self.__token_service.parse_order_token(token.token)
+        order = self.__order_dao.get_by_id(data.id)
+        if not order:
+            raise HTTPException(status_code=404, detail="Order not found")
+
+        order = self.__order_dao.check_order(order)
+        return order
+
+    def set_no_show(self, order_id):
+        order = self.get_by_id(order_id)
+
+        if not order:
+            raise HTTPException(status_code=404, detail="Order not found")
+
+
+        return self.__order_dao.no_show(order)

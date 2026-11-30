@@ -358,6 +358,12 @@ class Orders(SQLModel, table=True):
         sa_type=DateTime(timezone=True),
     )
 
+    def to_token_data(self):
+        return {
+            "sub": self.id,
+            "typ": "pickup"
+        }
+
 
 class OrdersItems(SQLModel, table=True):
     __tablename__ = "order_items"
@@ -460,3 +466,8 @@ class OrderTokenPublic(SQLModel):
 
 class OrderCheckInput(SQLModel):
     status: Literal["completed", "cancelled"]
+
+
+class TokenOrderData(SQLModel):
+    id: int
+    type: str

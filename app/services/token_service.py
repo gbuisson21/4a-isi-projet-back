@@ -1,7 +1,7 @@
 import jwt
 from jwt import InvalidTokenError
 
-from app.models import User, TokenData, Orders
+from app.models import User, TokenData, Orders, TokenOrderData
 import os
 import datetime
 
@@ -54,4 +54,14 @@ class TokenService:
 
         encoded_jwt = jwt.encode(to_encode, self.__secret, algorithm=self.ALGORITHM)
         return encoded_jwt
+
+    def parse_order_token(self, token: str) -> TokenOrderData:
+        payload = self.decode_access_token(token)
+        try:
+            order = payload.get("sub")
+            type = payload.get("typ")
+
+            return TokenOrderData(id=order, type=type)
+        except (KeyError, ValueError):
+            raise InvalidTokenError()
 
