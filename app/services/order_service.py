@@ -16,7 +16,7 @@ class OrderService:
         self.__menus_dao = menu_dao
         self.__user_dao = user_dao
 
-    def get_by_id(self, item: Orders, user: OrderUser):
+    def get_by_id(self, item: Orders):
         products_lines = []
         menus_lines = []
 
