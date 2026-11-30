@@ -56,24 +56,48 @@ class OrderDao:
         self.__session.commit()
         self.__session.refresh(o)
 
-    def update_stocks(self, o: OrderInput, add: bool):
-        for p in o.products:
+    def update_stocks(self, products: list, menus: list, restore: bool):
+        for p in products:
             product = self.__product_dao.get_by_id(p.product_id)
-            if add:
+            if restore:
                 stock = product.stock + p.quantity
             else:
                 stock = product.stock - p.quantity
             stock_update = ProductStockUpdateInput(stock=stock)
             self.__product_dao.update_stock(p.product_id, stock_update)
 
-        for m in o.menus:
+        for m in menus:
             menu = self.__menus_dao.get_by_id(m.menu_id)
 
             for p in menu.products:
                 product = self.__product_dao.get_by_id(p.id)
-                if add:
+                if restore:
                     stock = product.stock + 1
                 else:
                     stock = product.stock - 1
                 stock_update = ProductStockUpdateInput(stock=stock)
                 self.__product_dao.update_stock(p.id, stock_update)
+
+    def delete(self, order_id):
+        order = self.__session.get(Orders, order_id)
+        if order:
+            self.__session.delete(order)
+            self.__session.commit()
+
+            for p in self.get_order_products(order.id):
+                product = self.__product_dao.get_by_id(p.product_id)
+                stock_update = ProductStockUpdateInput(stock=product.stock - p.quantity)
+                self.__product_dao.update_stock(p.product_id, stock_update)
+
+            for m in self.get_order_menus(order.id):
+                menu = self.__menus_dao.get_by_id(m.menu_id)
+
+                for p in menu.products:
+                    product = self.__product_dao.get_by_id(p.id)
+                    stock_update = ProductStockUpdateInput(stock=product.stock - 1)
+                    self.__product_dao.update_stock(p.id, stock_update)
+
+    def get_by_id(self, order_id):
+        query = select(Orders).where(Orders.id == order_id)
+        order = self.__session.exec(query).first()
+        return order
