@@ -11,9 +11,8 @@ from app.dependency import CurrentUserDep
 router = APIRouter(prefix="/api", tags=["public"])
 
 
-
 @router.post("/user/register")
-def create_user(user_register : UserRegister, service  : UserServiceDep):
+def create_user(user_register: UserRegister, service: UserServiceDep):
     try:
         info = validate_email(user_register.mail)
 
@@ -24,9 +23,10 @@ def create_user(user_register : UserRegister, service  : UserServiceDep):
         raise HTTPException(status_code=417, detail="Name too short")
 
     if len(user_register.password) < 8:
-            raise HTTPException(status_code=417, detail="Password too short")
+        raise HTTPException(status_code=417, detail="Password too short")
 
     return service.register(user_register)
+
 
 @router.post("/user/login")
 def login_user(user_login: UserLogin, service: UserServiceDep):
@@ -37,5 +37,3 @@ def login_user(user_login: UserLogin, service: UserServiceDep):
 def change_password_user(passwords: UserChangePassword, service: UserServiceDep, user: CurrentUserDep):
     if user.id:
         service.change_password(user.id, passwords)
-     
-   
