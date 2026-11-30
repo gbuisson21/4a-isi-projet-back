@@ -1,9 +1,6 @@
 """Modèles SQLModel : correspondent aux tables de 4a-isi-projet-db/tables.sql."""
 from datetime import date, datetime, timezone
 from zoneinfo import ZoneInfo
-import datetime
-from datetime import date
-from typing import Any
 
 from fastapi.security import OAuth2PasswordBearer
 from pydantic import field_validator, model_validator
@@ -69,7 +66,7 @@ class User(SQLModel, table=True):
     name: str
     admin: bool
     locked: bool
-    created_at: datetime.datetime
+    created_at: datetime
 
     def data(self):
         return {"id": self.id, "name": self.name, "admin": self.admin, "locked": self.locked,
@@ -205,7 +202,7 @@ class UserPublic(SQLModel):
     username: str
     role: str
     is_locked: bool
-    created_at: datetime.datetime
+    created_at: datetime
 
     @classmethod
     def from_db(self, user: User) -> "UserPublic":
