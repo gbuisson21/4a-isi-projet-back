@@ -74,7 +74,6 @@ class User(SQLModel, table=True):
             role = "user"
 
         return {"id": self.id, "sub": self.name, "admin": self.admin, "locked": self.locked, "role": role}
-    
 
 
 # ---------- Modèles de réponse (format d'API.md, prix en euros) ----------
@@ -90,7 +89,7 @@ class ProductPublic(SQLModel):
         return cls(id=product.id, name=product.name,
                    price=product.price_cents / 100, stock=product.stock)
 
-        
+
 class MenuPublic(SQLModel):
     id: int
     name: str
@@ -154,10 +153,10 @@ class LoginResponse(SQLModel):
     token_type: str = "bearer"
     role: str
 
-    
+
 class UserChangePassword(SQLModel):
-    old_password : str
-    new_password : str
+    old_password: str
+    new_password: str
 
 
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="/api/user/login")
@@ -323,15 +322,14 @@ class ClosureInput(SQLModel):
 # ---------- Modèles reservation ----------
 
 
-
 class Orders(SQLModel, table=True):
     __tablename__ = "orders"
 
     id: int | None = Field(default=None, primary_key=True)
     user_id: int
     total_price_cents: int
-    status : str = "pending" 
-    reservation_date: date
+    status: str = "pending"
+    reservation_date: datetime
     created_at: datetime
 
 
@@ -339,9 +337,9 @@ class OrdersItems(SQLModel, table=True):
     __tablename__ = "order_items"
 
     id: int | None = Field(default=None, primary_key=True)
-    order_id : int
+    order_id: int
     product_id: int
-    quantity : int 
+    quantity: int
     unit_price_cents: int
 
 
@@ -349,17 +347,15 @@ class OrdersMenus(SQLModel, table=True):
     __tablename__ = "order_menu"
 
     id: int | None = Field(default=None, primary_key=True)
-    order_id : int
+    order_id: int
     menu_id: int
-    quantity : int 
+    quantity: int
     unit_price_cents: int
 
 
 class OrderUser(SQLModel):
-    id:int
-    username:str
-
-
+    id: int
+    username: str
 
 
 class OrderLine(SQLModel):
@@ -369,21 +365,22 @@ class OrderLine(SQLModel):
     quantity: int
 
     @classmethod
-    def from_product(cls, orders_items:OrdersItems, product:Product) -> "OrderLine":
-        return cls(id=orders_items.product_id, name=product.name,unit_price=orders_items.unit_price_cents / 100, quantity=orders_items.quantity)
+    def from_product(cls, orders_items: OrdersItems, product: Product) -> "OrderLine":
+        return cls(id=orders_items.product_id, name=product.name, unit_price=orders_items.unit_price_cents / 100,
+                   quantity=orders_items.quantity)
 
     @classmethod
-    def from_menu(cls, orders_menus:OrdersMenus, menu:Menu) -> "OrderLine":
-        return cls(id= orders_menus.menu_id, name=menu.name,unit_price=orders_menus.unit_price_cents / 100, quantity=orders_menus.quantity)
-
+    def from_menu(cls, orders_menus: OrdersMenus, menu: Menu) -> "OrderLine":
+        return cls(id=orders_menus.menu_id, name=menu.name, unit_price=orders_menus.unit_price_cents / 100,
+                   quantity=orders_menus.quantity)
 
 
 class OrderPublic(SQLModel):
-    id: int 
+    id: int
     user: OrderUser
-    pickup_date:date
-    status:str
-    created_at:datetime 
+    pickup_date: datetime
+    status: str
+    created_at: datetime
     products: list[OrderLine]
     menus: list[OrderLine]
-    total_price:float
+    total_price: float
