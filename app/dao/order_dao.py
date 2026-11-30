@@ -56,7 +56,7 @@ class OrderDao:
         self.__session.commit()
         self.__session.refresh(o)
 
-    def update_stocks(self, products: list, menus: list, restore: bool):
+    def update_stocks(self, products: list[OrderProductInput], menus: list[OrderMenuInput], restore: bool):
         for p in products:
             product = self.__product_dao.get_by_id(p.product_id)
             if restore:

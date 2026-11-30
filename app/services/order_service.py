@@ -6,7 +6,8 @@ from app.dao.menu_dao import MenuDAO
 from app.dao.order_dao import OrderDao
 from app.dao.product_dao import ProductDao
 from app.dao.user_dao import UserDao
-from app.models import OrderLine, Orders, OrderPublic, OrderUser, OrderInput, User, ProductStockUpdateInput
+from app.models import OrderLine, Orders, OrderPublic, OrderUser, OrderInput, User, ProductStockUpdateInput, \
+    OrderProductInput, OrderMenuInput
 
 
 class OrderService:
@@ -93,8 +94,8 @@ class OrderService:
 
         self.__order_dao.delete(order_id)
         self.__order_dao.update_stocks(
-            products=[(l.id, l.quantity) for l in order.products],
-            menus=[(l.id, l.quantity) for l in order.menus],
+            products=[OrderProductInput(product_id=p.id, quantity=p.quantity) for p in order.products],
+            menus=[OrderMenuInput(menu_id=m.id, quantity=m.quantity) for m in order.menus],
             restore=True,
         )
         self.__order_dao.delete(order_id)
