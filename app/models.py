@@ -360,7 +360,7 @@ class Orders(SQLModel, table=True):
 
     def to_token_data(self):
         return {
-            "sub": self.id,
+            "sub": f"{self.id}",
             "typ": "pickup"
         }
 
@@ -466,6 +466,7 @@ class OrderTokenPublic(SQLModel):
 
 class OrderCheckInput(SQLModel):
     status: Literal["completed", "cancelled"]
+    order: OrderTokenPublic
 
 
 class TokenOrderData(SQLModel):

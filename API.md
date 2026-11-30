@@ -168,7 +168,7 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 | Field         | Type                                | Description                                                                                      |
 |---------------|-------------------------------------|--------------------------------------------------------------------------------------------------|
 | `id`          | `integer`                           | Unique identifier.                                                                               |
-| `user`        | `{ id: integer, username: string }` | Owner of the order.                                                                        |
+| `user`        | `{ id: integer, username: string }` | Owner of the order.                                                                              |
 | `pickup_date` | `datetime`                          | Day the order will be picked up (and paid).                                                      |
 | `status`      | `enum`                              | `pending` (not picked up yet) \| `completed` (picked up and paid) \| `no_show` (never picked up) |
 | `created_at`  | `datetime`                          | Creation date.                                                                                   |
@@ -178,12 +178,12 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 
 `OrderLine`:
 
-| Field        | Type      | Description                           |
-|--------------|-----------|---------------------------------------|
-| `id`         | `integer` | Product or menu id.                   |
-| `name`       | `string`  | Product or menu name.                 |
+| Field        | Type      | Description                     |
+|--------------|-----------|---------------------------------|
+| `id`         | `integer` | Product or menu id.             |
+| `name`       | `string`  | Product or menu name.           |
 | `unit_price` | `number`  | Price at the time of the order. |
-| `quantity`   | `integer` | Quantity ordered (≥ 1).               |
+| `quantity`   | `integer` | Quantity ordered (≥ 1).         |
 
 ```json
 {
@@ -215,33 +215,33 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 
 ## Routes overview
 
-| # | Method   | Route                                                                                             | Auth | Description                            |
-|---|----------|---------------------------------------------------------------------------------------------------|------|----------------------------------------|
-| 1 | `GET`    | [`/api/menus`](#get-apimenus)                                                                     | 🌐   | List menus                             |
-| 1 | `GET`    | [`/api/menus/{menu_id}`](#get-apimenusmenu_id)                                                    | 🌐   | Get one menu                           |
-| 1 | `GET`    | [`/api/products`](#get-apiproducts)                                                               | 🌐   | List products                          |
-| 1 | `GET`    | [`/api/products/{product_id}`](#get-apiproductsproduct_id)                                        | 🌐   | Get one product                        |
-| 1 | `GET`    | [`/api/planning`](#get-apiplanning)                                                               | 🌐   | Weekly planning (menus + closing days) |
-| 2 | `POST`   | [`/api/user/register`](#post-apiuserregister)                                                     | 🌐   | Create an account                      |
-| 2 | `POST`   | [`/api/user/login`](#post-apiuserlogin)                                                           | 🌐   | Log in                                 |
-| 2 | `PUT`    | [`/api/user/change-password`](#put-apiuserchange-password)                                        | 🔒   | Change password                        |
-| 2 | `GET`    | [`/api/user/profile`](#get-apiuserprofile)                                                        | 🔒   | Current user profile                   |
-| 2 | `GET`    | [`/api/user/orders`](#get-apiuserorders)                                              | 🔒   | List my orders                   |
-| 2 | `POST`   | [`/api/user/orders`](#post-apiuserorders)                                             | 🔒   | Create a order                   |
-| 2 | `DELETE` | [`/api/user/orders/{order_id}`](#delete-apiuserordersorder_id)            | 🔒   | Cancel my order                  |
-| 3 | `POST`   | [`/api/admin/products`](#post-apiadminproducts)                                                   | 🛡️  | Create a product                       |
-| 3 | `PUT`    | [`/api/admin/products/{product_id}`](#put-apiadminproductsproduct_id)                             | 🛡️  | Update a product                       |
-| 3 | `DELETE` | [`/api/admin/products/{product_id}`](#delete-apiadminproductsproduct_id)                          | 🛡️  | Delete a product                       |
-| 3 | `PUT`    | [`/api/admin/products/{product_id}/stock`](#put-apiadminproductsproduct_idstock)                  | 🛡️  | Set stock / availability               |
-| 3 | `POST`   | [`/api/admin/menus`](#post-apiadminmenus)                                                         | 🛡️  | Create a menu                          |
-| 3 | `PUT`    | [`/api/admin/menus/{menu_id}`](#put-apiadminmenusmenu_id)                                         | 🛡️  | Update a menu                          |
-| 3 | `DELETE` | [`/api/admin/menus/{menu_id}`](#delete-apiadminmenusmenu_id)                                      | 🛡️  | Delete a menu                          |
-| 3 | `POST`   | [`/api/admin/closures`](#post-apiadminclosures)                                                   | 🛡️  | Add a closing day                      |
-| 3 | `DELETE` | [`/api/admin/closures/{closure_id}`](#delete-apiadminclosuresclosure_id)                          | 🛡️  | Remove a closing day                   |
-| 3 | `PUT`    | [`/api/admin/users/{user_id}/lock`](#put-apiadminusersuser_idlock)                                | 🛡️  | Lock / unlock a user                   |
-| 3 | `GET`    | [`/api/admin/orders`](#get-apiadminorders)                                            | 🛡️  | List all orders                  |
-| 3 | `POST`   | [`/api/admin/orders/{order_id}/check`](#post-apiadminordersorder_idcheck) | 🛡️  | Check a order at pickup          |
-| 3 | `DELETE` | [`/api/admin/orders/{order_id}`](#delete-apiadminordersorder_id)          | 🛡️  | Delete a order                   |
+| # | Method   | Route                                                                            | Auth | Description                            |
+|---|----------|----------------------------------------------------------------------------------|------|----------------------------------------|
+| 1 | `GET`    | [`/api/menus`](#get-apimenus)                                                    | 🌐   | List menus                             |
+| 1 | `GET`    | [`/api/menus/{menu_id}`](#get-apimenusmenu_id)                                   | 🌐   | Get one menu                           |
+| 1 | `GET`    | [`/api/products`](#get-apiproducts)                                              | 🌐   | List products                          |
+| 1 | `GET`    | [`/api/products/{product_id}`](#get-apiproductsproduct_id)                       | 🌐   | Get one product                        |
+| 1 | `GET`    | [`/api/planning`](#get-apiplanning)                                              | 🌐   | Weekly planning (menus + closing days) |
+| 2 | `POST`   | [`/api/user/register`](#post-apiuserregister)                                    | 🌐   | Create an account                      |
+| 2 | `POST`   | [`/api/user/login`](#post-apiuserlogin)                                          | 🌐   | Log in                                 |
+| 2 | `PUT`    | [`/api/user/change-password`](#put-apiuserchange-password)                       | 🔒   | Change password                        |
+| 2 | `GET`    | [`/api/user/profile`](#get-apiuserprofile)                                       | 🔒   | Current user profile                   |
+| 2 | `GET`    | [`/api/user/orders`](#get-apiuserorders)                                         | 🔒   | List my orders                         |
+| 2 | `POST`   | [`/api/user/orders`](#post-apiuserorders)                                        | 🔒   | Create a order                         |
+| 2 | `DELETE` | [`/api/user/orders/{order_id}`](#delete-apiuserordersorder_id)                   | 🔒   | Cancel my order                        |
+| 3 | `POST`   | [`/api/admin/products`](#post-apiadminproducts)                                  | 🛡️   | Create a product                       |
+| 3 | `PUT`    | [`/api/admin/products/{product_id}`](#put-apiadminproductsproduct_id)            | 🛡️   | Update a product                       |
+| 3 | `DELETE` | [`/api/admin/products/{product_id}`](#delete-apiadminproductsproduct_id)         | 🛡️   | Delete a product                       |
+| 3 | `PUT`    | [`/api/admin/products/{product_id}/stock`](#put-apiadminproductsproduct_idstock) | 🛡️   | Set stock / availability               |
+| 3 | `POST`   | [`/api/admin/menus`](#post-apiadminmenus)                                        | 🛡️   | Create a menu                          |
+| 3 | `PUT`    | [`/api/admin/menus/{menu_id}`](#put-apiadminmenusmenu_id)                        | 🛡️   | Update a menu                          |
+| 3 | `DELETE` | [`/api/admin/menus/{menu_id}`](#delete-apiadminmenusmenu_id)                     | 🛡️   | Delete a menu                          |
+| 3 | `POST`   | [`/api/admin/closures`](#post-apiadminclosures)                                  | 🛡️   | Add a closing day                      |
+| 3 | `DELETE` | [`/api/admin/closures/{closure_id}`](#delete-apiadminclosuresclosure_id)         | 🛡️   | Remove a closing day                   |
+| 3 | `PUT`    | [`/api/admin/users/{user_id}/lock`](#put-apiadminusersuser_idlock)               | 🛡️   | Lock / unlock a user                   |
+| 3 | `GET`    | [`/api/admin/orders`](#get-apiadminorders)                                       | 🛡️   | List all orders                        |
+| 3 | `POST`   | [`/api/admin/orders/{order_id}/check`](#post-apiadminordersorder_idcheck)        | 🛡️   | Check a order at pickup                |
+| 3 | `DELETE` | [`/api/admin/orders/{order_id}`](#delete-apiadminordersorder_id)                 | 🛡️   | Delete a order                         |
 
 ---
 
@@ -827,8 +827,8 @@ Lock or unlock a user account (e.g. after repeated `no_show` orders). A locked u
 
 **Path parameters**
 
-| Name      | Type      | Description                                            |
-|-----------|-----------|--------------------------------------------------------|
+| Name      | Type      | Description                                      |
+|-----------|-----------|--------------------------------------------------|
 | `user_id` | `integer` | User id (visible in the `user` field of orders). |
 
 **Body**
@@ -857,9 +857,9 @@ List all the orders (e.g. to prepare the orders of the day).
 
 | Name          | Type      | Required | Description                           |
 |---------------|-----------|----------|---------------------------------------|
-| `pickup_date` | `date`    | No       | Only the orders for this day.   |
+| `pickup_date` | `date`    | No       | Only the orders for this day.         |
 | `status`      | `enum`    | No       | `pending` \| `completed` \| `no_show` |
-| `user_id`     | `integer` | No       | Only the orders of this user.   |
+| `user_id`     | `integer` | No       | Only the orders of this user.         |
 
 **Response** `200 OK` — `Order[]`
 
@@ -873,20 +873,20 @@ Check a order when the customer comes (or doesn't come) to pick it up. Payment i
 
 **Auth:** 🛡️ Admin
 
-**Path parameters**
-
-| Name       | Type      | Description |
-|------------|-----------|-------------|
-| `order_id` | `integer` | Order id.   |
-
 **Body**
 
-| Field    | Type   | Required | Description                                                           |
-|----------|--------|----------|-----------------------------------------------------------------------|
-| `status` | `enum` | Yes      | `completed` (picked up and paid) \| `no_show` (customer didn't come). |
+| Field    | Type               | Required | Description                                                           |
+|----------|--------------------|----------|-----------------------------------------------------------------------|
+| `status` | `enum`             | Yes      | `completed` (picked up and paid) \| `no_show` (customer didn't come). |
+| `order`  | `OrderTokenPublic` | Yes      | The jwt token representing the order                                  |
 
 ```json
-{ "status": "completed" }
+{
+    "status": "cancelled",
+    "order": {
+        "token": "{{json_web_token_14y5}}"
+    }
+}
 ```
 
 **Response** `200 OK` — `Order` (updated)

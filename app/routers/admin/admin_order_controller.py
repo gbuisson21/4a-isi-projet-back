@@ -3,7 +3,7 @@ from datetime import date
 from fastapi import APIRouter
 
 from app.dependency import CurrentAdminDep, OrderServiceDep
-from app.models import OrderPublic, OrderCheckInput
+from app.models import OrderPublic, OrderCheckInput, OrderTokenPublic
 
 router = APIRouter(prefix="/api/admin", tags=["admin", "orders"])
 
@@ -17,6 +17,6 @@ def delete_order(service: OrderServiceDep, order_id: int, admin: CurrentAdminDep
     return service.delete_order_by_admin(order_id)
 
 
-@router.post("/orders/{order_id}/check", response_model=OrderPublic)
-def check_order(service: OrderServiceDep, order_id: int, check: OrderCheckInput, admin: CurrentAdminDep):
-    return service.check_order(order_id, check.status)
+@router.post("/orders/check", response_model=OrderPublic)
+def check_order(service: OrderServiceDep, check: OrderCheckInput, admin: CurrentAdminDep):
+    return service.check_order(check)
