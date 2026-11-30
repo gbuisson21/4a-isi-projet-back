@@ -3,7 +3,7 @@ from app.models import UserRegister, UserLogin, UserChangePassword
 from app.services.token_service import TokenService
 from fastapi import HTTPException
 from app.services.hash_service import HashService
-from app.models import LoginResponse
+from app.models import LoginResponse,UserPublic
 
 class UserService:
     def __init__(self, dao : UserDao, token_service : TokenService, hash_service : HashService) -> None:
@@ -67,5 +67,16 @@ class UserService:
         
         
 
-        
+    def set_locked(self, user_id: int, locked: bool):
+        user = self.dao.get_user_by_id(user_id)
+
+        if not user:
+            raise HTTPException(status_code=404, detail="User not found")
+
+        if user.admin:
+            raise HTTPException(status_code=400, detail="An admin account cannot be locked")
+
+        user = self.dao.set_locked(user, locked)
+
+        return UserPublic.from_db(user)
 

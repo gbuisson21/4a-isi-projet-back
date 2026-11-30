@@ -171,6 +171,8 @@ class UserPublic(SQLModel):
             role = "user"
         return cls(id=user.id, username=user.name, role=role, is_locked=user.locked)
 
+class UserLockInput(SQLModel):
+    locked: bool
     
 
 class UserChangePassword(SQLModel):
