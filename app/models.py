@@ -384,3 +384,46 @@ class OrderPublic(SQLModel):
     products: list[OrderLine]
     menus: list[OrderLine]
     total_price: float
+
+
+class OrderProductInput(SQLModel):
+    product_id: int
+    quantity: int
+
+    @field_validator("quantity")
+    @classmethod
+    def quantity_validator(cls, v):
+        if v < 1:
+            raise ValueError("Quantity must be greater than 0")
+        return v
+
+
+class OrderMenuInput(SQLModel):
+    menu_id: int
+    quantity: int
+
+    @field_validator("quantity")
+    @classmethod
+    def quantity_validator(cls, v):
+        if v < 1:
+            raise ValueError("Quantity must be greater than 0")
+        return v
+
+
+class OrderInput(SQLModel):
+    pickup_date: datetime
+    products: list[OrderProductInput]
+    menus: list[OrderMenuInput]
+
+    @field_validator("pickup_date")
+    @classmethod
+    def pickup_date_validator(cls, v):
+        if v < datetime.now():
+            raise ValueError("Pickup date must be in the future")
+        return v
+
+    @model_validator(mode="after")
+    def quantity_validator(self):
+        if len(self.products) == 0 and len(self.menus) == 0:
+            raise ValueError("There must be at least one product or one menu in the order")
+        return self
