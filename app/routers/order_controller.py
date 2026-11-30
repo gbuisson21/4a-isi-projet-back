@@ -14,3 +14,8 @@ def get_user_orders(service: OrderServiceDep, user: CurrentUserDep):
 @router.post("/user/orders", response_model=OrderPublic)
 def create_order(service: OrderServiceDep, user: CurrentUserDep, order: OrderInput):
     return service.create_order(order, user)
+
+
+@router.delete("/user/orders/{order_id}", status_code=204)
+def delete_order(service: OrderServiceDep, order_id: int, user: CurrentUserDep):
+    return service.delete_order(order_id, user)

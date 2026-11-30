@@ -6,7 +6,8 @@ from app.dao.menu_dao import MenuDAO
 from app.dao.order_dao import OrderDao
 from app.dao.product_dao import ProductDao
 from app.dao.user_dao import UserDao
-from app.models import OrderLine, Orders, OrderPublic, OrderUser, OrderInput, User, ProductStockUpdateInput
+from app.models import OrderLine, Orders, OrderPublic, OrderUser, OrderInput, User, ProductStockUpdateInput, \
+    OrderProductInput, OrderMenuInput
 
 
 class OrderService:
@@ -16,29 +17,35 @@ class OrderService:
         self.__menus_dao = menu_dao
         self.__user_dao = user_dao
 
-    def get_by_id(self, item: Orders):
+    def get_by_id(self, order_id: int) -> OrderPublic:
+        order = self.__order_dao.get_by_id(order_id)
+        if order is None:
+            raise HTTPException(status_code=404, detail="Order not found")
+
         products_lines = []
-        menus_lines = []
-
-        products = self.__order_dao.get_order_products(item.id)
-        for p in products:
-
+        for p in self.__order_dao.get_order_products(order.id):
             product = self.__product_dao.get_by_id(p.product_id)
             if product:
                 products_lines.append(OrderLine.from_product(p, product=product))
 
-        menus = self.__order_dao.get_order_menus(item.id)
-        for m in menus:
+        menus_lines = []
+        for m in self.__order_dao.get_order_menus(order.id):
             menu = self.__menus_dao.get_by_id(m.menu_id)
             if menu:
                 menus_lines.append(OrderLine.from_menu(m, menu=menu))
 
-        user = self.__user_dao.get_user_by_id(item.user_id)
+        user = self.__user_dao.get_user_by_id(order.user_id)
 
-        return OrderPublic(id=item.id, user=OrderUser(id=user.id, username=user.name),
-                           pickup_date=item.reservation_date, status=item.status,
-                           created_at=item.created_at, products=products_lines, menus=menus_lines,
-                           total_price=item.total_price_cents / 100)
+        return OrderPublic(
+            id=order.id,
+            user=OrderUser(id=user.id, username=user.name),
+            pickup_date=order.reservation_date,
+            status=order.status,
+            created_at=order.created_at,
+            products=products_lines,
+            menus=menus_lines,
+            total_price=order.total_price_cents / 100,
+        )
 
     def get_user_orders(self, user_id: int):
         user_orders = self.__order_dao.get_order_by_user_id(user_id)
@@ -73,10 +80,25 @@ class OrderService:
 
         self.__order_dao.add_menus_to_order(o, order.menus)
 
-        self.__order_dao.update_stocks(order, False)
+        self.__order_dao.update_stocks(products=order.products, menus=order.menus, restore=False)
 
-        return self.get_by_id(o)
+        return self.get_by_id(o.id)
 
+    def delete_order(self, order_id, user):
+        order = self.get_by_id(order_id)
+        if order.user.id != user.id:
+            raise HTTPException(status_code=403, detail="You are not authorized to delete this order")
+
+        if order.pickup_date < datetime.now(timezone.utc):
+            raise HTTPException(status_code=400, detail="You cannot delete an order that is waiting for you")
+
+        self.__order_dao.delete(order_id)
+        self.__order_dao.update_stocks(
+            products=[OrderProductInput(product_id=p.id, quantity=p.quantity) for p in order.products],
+            menus=[OrderMenuInput(menu_id=m.id, quantity=m.quantity) for m in order.menus],
+            restore=True,
+        )
+        self.__order_dao.delete(order_id)
 
     def get_all_orders(self,pickup_date:date | None, user_id:int | None, status: str | None, page: int, size: int):
         all_orders = self.__order_dao.get_all_orders(pickup_date=pickup_date, user_id=user_id, status=status, page=page, size=size)
