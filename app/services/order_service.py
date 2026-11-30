@@ -58,7 +58,7 @@ class OrderService:
 
         for item in user_orders:
             if item.id:
-                orders.append(self.get_by_id(item))
+                orders.append(self.get_by_id(item.id))
         return orders
 
     def calculate_total_price_in_cents(self, order: OrderInput) -> int:
@@ -100,11 +100,29 @@ class OrderService:
         )
         self.__order_dao.delete(order_id)
 
+
+    def delete_order_by_admin(self, order_id):
+        order = self.get_by_id(order_id)
+
+        
+        self.__order_dao.delete(order_id)
+
+
+        if order.status == "pending":
+            self.__order_dao.update_stocks(
+                products=[OrderProductInput(product_id=p.id, quantity=p.quantity) for p in order.products],
+                menus=[OrderMenuInput(menu_id=m.id, quantity=m.quantity) for m in order.menus],
+                restore=True,
+            )
+
+
+
+
     def get_all_orders(self,pickup_date:date | None, user_id:int | None, status: str | None, page: int, size: int):
         all_orders = self.__order_dao.get_all_orders(pickup_date=pickup_date, user_id=user_id, status=status, page=page, size=size)
         all_order_public = []
 
         for item in all_orders:
-            all_order_public.append(self.get_by_id(item))
+            all_order_public.append(self.get_by_id(item.id))
 
         return all_order_public
