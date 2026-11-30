@@ -73,4 +73,5 @@ class OrderService:
 
         self.__order_dao.update_stocks(order)
 
-        return self.get_by_id(o, OrderUser(id=user.id, username=user.name))
+        return self.get_by_id(o)
+
