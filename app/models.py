@@ -6,7 +6,7 @@ from fastapi.security import OAuth2PasswordBearer
 from pydantic import field_validator, model_validator
 from sqlalchemy import DateTime
 from sqlmodel import Field, Relationship, SQLModel
-
+from typing import Literal
 
 # ---------- Tables ----------
 
@@ -435,3 +435,7 @@ class OrderInput(SQLModel):
         if len(self.products) == 0 and len(self.menus) == 0:
             raise ValueError("There must be at least one product or one menu in the order")
         return self
+
+
+class OrderCheckInput(SQLModel):
+    status: Literal["completed", "cancelled"]
