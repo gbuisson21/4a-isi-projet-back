@@ -3,7 +3,7 @@ from fastapi import APIRouter
 from app.dependency import PlanningServiceDep, CurrentAdminDep
 from app.models import ClosureInput, ClosurePublic
 
-router = APIRouter(prefix="/api/admin/planning", tags=["admin", "planning"])
+router = APIRouter(prefix="/api/admin/planning", tags=["admin", "orders"])
 
 
 @router.post("", response_model=ClosurePublic, status_code=201)
