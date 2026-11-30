@@ -226,9 +226,9 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 | 2 | `POST`   | [`/api/user/login`](#post-apiuserlogin)                                                           | 🌐   | Log in                                 |
 | 2 | `PUT`    | [`/api/user/change-password`](#put-apiuserchange-password)                                        | 🔒   | Change password                        |
 | 2 | `GET`    | [`/api/user/profile`](#get-apiuserprofile)                                                        | 🔒   | Current user profile                   |
-| 2 | `GET`    | [`/api/user/reservations`](#get-apiuserreservations)                                              | 🔒   | List my reservations                   |
-| 2 | `POST`   | [`/api/user/reservations`](#post-apiuserreservations)                                             | 🔒   | Create a reservation                   |
-| 2 | `DELETE` | [`/api/user/reservations/{reservation_id}`](#delete-apiuserreservationsreservation_id)            | 🔒   | Cancel my reservation                  |
+| 2 | `GET`    | [`/api/user/orders`](#get-apiuserorders)                                              | 🔒   | List my orders                   |
+| 2 | `POST`   | [`/api/user/orders`](#post-apiuserorders)                                             | 🔒   | Create a reservation                   |
+| 2 | `DELETE` | [`/api/user/orders/{reservation_id}`](#delete-apiuserordersreservation_id)            | 🔒   | Cancel my reservation                  |
 | 3 | `POST`   | [`/api/admin/products`](#post-apiadminproducts)                                                   | 🛡️  | Create a product                       |
 | 3 | `PUT`    | [`/api/admin/products/{product_id}`](#put-apiadminproductsproduct_id)                             | 🛡️  | Update a product                       |
 | 3 | `DELETE` | [`/api/admin/products/{product_id}`](#delete-apiadminproductsproduct_id)                          | 🛡️  | Delete a product                       |
@@ -239,9 +239,9 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 | 3 | `POST`   | [`/api/admin/closures`](#post-apiadminclosures)                                                   | 🛡️  | Add a closing day                      |
 | 3 | `DELETE` | [`/api/admin/closures/{closure_id}`](#delete-apiadminclosuresclosure_id)                          | 🛡️  | Remove a closing day                   |
 | 3 | `PUT`    | [`/api/admin/users/{user_id}/lock`](#put-apiadminusersuser_idlock)                                | 🛡️  | Lock / unlock a user                   |
-| 3 | `GET`    | [`/api/admin/reservations`](#get-apiadminreservations)                                            | 🛡️  | List all reservations                  |
-| 3 | `POST`   | [`/api/admin/reservations/{reservation_id}/check`](#post-apiadminreservationsreservation_idcheck) | 🛡️  | Check a reservation at pickup          |
-| 3 | `DELETE` | [`/api/admin/reservations/{reservation_id}`](#delete-apiadminreservationsreservation_id)          | 🛡️  | Delete a reservation                   |
+| 3 | `GET`    | [`/api/admin/orders`](#get-apiadminorders)                                            | 🛡️  | List all orders                  |
+| 3 | `POST`   | [`/api/admin/orders/{reservation_id}/check`](#post-apiadminordersreservation_idcheck) | 🛡️  | Check a reservation at pickup          |
+| 3 | `DELETE` | [`/api/admin/orders/{reservation_id}`](#delete-apiadminordersreservation_id)          | 🛡️  | Delete a reservation                   |
 
 ---
 
@@ -500,9 +500,9 @@ Get the profile of the logged-in user.
 
 ---
 
-### `GET /api/user/reservations`
+### `GET /api/user/orders`
 
-List the reservations of the logged-in user.
+List the orders of the logged-in user.
 
 **Auth:** 🔒 User
 
@@ -524,7 +524,7 @@ List the reservations of the logged-in user.
 
 ---
 
-### `POST /api/user/reservations`
+### `POST /api/user/orders`
 
 Order products and/or menus in advance for a given pickup day. Payment is made on pickup. The stock of the ordered products (and of the products contained in the ordered menus) is decreased.
 
@@ -566,9 +566,9 @@ Order products and/or menus in advance for a given pickup day. Payment is made o
 
 ---
 
-### `DELETE /api/user/reservations/{reservation_id}`
+### `DELETE /api/user/orders/{reservation_id}`
 
-Cancel one of my reservations. Only possible if it's still `pending` and the pickup date is not passed. The stock is restored.
+Cancel one of my orders. Only possible if it's still `pending` and the pickup date is not passed. The stock is restored.
 
 **Auth:** 🔒 User
 
@@ -821,7 +821,7 @@ Remove a closing day (the place is open again that day).
 
 ### `PUT /api/admin/users/{user_id}/lock`
 
-Lock or unlock a user account (e.g. after repeated `no_show` reservations). A locked user can't log in or use 🔒 routes.
+Lock or unlock a user account (e.g. after repeated `no_show` orders). A locked user can't log in or use 🔒 routes.
 
 **Auth:** 🛡️ Admin
 
@@ -829,7 +829,7 @@ Lock or unlock a user account (e.g. after repeated `no_show` reservations). A lo
 
 | Name      | Type      | Description                                            |
 |-----------|-----------|--------------------------------------------------------|
-| `user_id` | `integer` | User id (visible in the `user` field of reservations). |
+| `user_id` | `integer` | User id (visible in the `user` field of orders). |
 
 **Body**
 
@@ -847,9 +847,9 @@ Lock or unlock a user account (e.g. after repeated `no_show` reservations). A lo
 
 ---
 
-### `GET /api/admin/reservations`
+### `GET /api/admin/orders`
 
-List all the reservations (e.g. to prepare the orders of the day).
+List all the orders (e.g. to prepare the orders of the day).
 
 **Auth:** 🛡️ Admin
 
@@ -857,9 +857,9 @@ List all the reservations (e.g. to prepare the orders of the day).
 
 | Name          | Type      | Required | Description                           |
 |---------------|-----------|----------|---------------------------------------|
-| `pickup_date` | `date`    | No       | Only the reservations for this day.   |
+| `pickup_date` | `date`    | No       | Only the orders for this day.   |
 | `status`      | `enum`    | No       | `pending` \| `completed` \| `no_show` |
-| `user_id`     | `integer` | No       | Only the reservations of this user.   |
+| `user_id`     | `integer` | No       | Only the orders of this user.   |
 
 **Response** `200 OK` — `Reservation[]`
 
@@ -867,7 +867,7 @@ List all the reservations (e.g. to prepare the orders of the day).
 
 ---
 
-### `POST /api/admin/reservations/{reservation_id}/check`
+### `POST /api/admin/orders/{reservation_id}/check`
 
 Check a reservation when the customer comes (or doesn't come) to pick it up. Payment is made at this moment, outside the app.
 
@@ -895,7 +895,7 @@ Check a reservation when the customer comes (or doesn't come) to pick it up. Pay
 
 ---
 
-### `DELETE /api/admin/reservations/{reservation_id}`
+### `DELETE /api/admin/orders/{reservation_id}`
 
 Delete any reservation. If it was `pending`, the stock is restored.
 
