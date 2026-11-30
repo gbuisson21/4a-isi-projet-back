@@ -168,21 +168,21 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 | Field         | Type                                | Description                                                                                      |
 |---------------|-------------------------------------|--------------------------------------------------------------------------------------------------|
 | `id`          | `integer`                           | Unique identifier.                                                                               |
-| `user`        | `{ id: integer, username: string }` | Owner of the reservation.                                                                        |
+| `user`        | `{ id: integer, username: string }` | Owner of the order.                                                                        |
 | `pickup_date` | `datetime`                          | Day the order will be picked up (and paid).                                                      |
 | `status`      | `enum`                              | `pending` (not picked up yet) \| `completed` (picked up and paid) \| `no_show` (never picked up) |
 | `created_at`  | `datetime`                          | Creation date.                                                                                   |
-| `products`    | `ReservationLine[]`                 | Products ordered.                                                                                |
-| `menus`       | `ReservationLine[]`                 | Menus ordered.                                                                                   |
+| `products`    | `OrderLine[]`                       | Products ordered.                                                                                |
+| `menus`       | `OrderLine[]`                       | Menus ordered.                                                                                   |
 | `total_price` | `number`                            | Total to pay on pickup (payment is **not** handled by the app).                                  |
 
-`ReservationLine`:
+`OrderLine`:
 
 | Field        | Type      | Description                           |
 |--------------|-----------|---------------------------------------|
 | `id`         | `integer` | Product or menu id.                   |
 | `name`       | `string`  | Product or menu name.                 |
-| `unit_price` | `number`  | Price at the time of the reservation. |
+| `unit_price` | `number`  | Price at the time of the order. |
 | `quantity`   | `integer` | Quantity ordered (≥ 1).               |
 
 ```json
@@ -227,8 +227,8 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 | 2 | `PUT`    | [`/api/user/change-password`](#put-apiuserchange-password)                                        | 🔒   | Change password                        |
 | 2 | `GET`    | [`/api/user/profile`](#get-apiuserprofile)                                                        | 🔒   | Current user profile                   |
 | 2 | `GET`    | [`/api/user/orders`](#get-apiuserorders)                                              | 🔒   | List my orders                   |
-| 2 | `POST`   | [`/api/user/orders`](#post-apiuserorders)                                             | 🔒   | Create a reservation                   |
-| 2 | `DELETE` | [`/api/user/orders/{reservation_id}`](#delete-apiuserordersreservation_id)            | 🔒   | Cancel my reservation                  |
+| 2 | `POST`   | [`/api/user/orders`](#post-apiuserorders)                                             | 🔒   | Create a order                   |
+| 2 | `DELETE` | [`/api/user/orders/{order_id}`](#delete-apiuserordersorder_id)            | 🔒   | Cancel my order                  |
 | 3 | `POST`   | [`/api/admin/products`](#post-apiadminproducts)                                                   | 🛡️  | Create a product                       |
 | 3 | `PUT`    | [`/api/admin/products/{product_id}`](#put-apiadminproductsproduct_id)                             | 🛡️  | Update a product                       |
 | 3 | `DELETE` | [`/api/admin/products/{product_id}`](#delete-apiadminproductsproduct_id)                          | 🛡️  | Delete a product                       |
@@ -240,8 +240,8 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 | 3 | `DELETE` | [`/api/admin/closures/{closure_id}`](#delete-apiadminclosuresclosure_id)                          | 🛡️  | Remove a closing day                   |
 | 3 | `PUT`    | [`/api/admin/users/{user_id}/lock`](#put-apiadminusersuser_idlock)                                | 🛡️  | Lock / unlock a user                   |
 | 3 | `GET`    | [`/api/admin/orders`](#get-apiadminorders)                                            | 🛡️  | List all orders                  |
-| 3 | `POST`   | [`/api/admin/orders/{reservation_id}/check`](#post-apiadminordersreservation_idcheck) | 🛡️  | Check a reservation at pickup          |
-| 3 | `DELETE` | [`/api/admin/orders/{reservation_id}`](#delete-apiadminordersreservation_id)          | 🛡️  | Delete a reservation                   |
+| 3 | `POST`   | [`/api/admin/orders/{order_id}/check`](#post-apiadminordersorder_idcheck) | 🛡️  | Check a order at pickup          |
+| 3 | `DELETE` | [`/api/admin/orders/{order_id}`](#delete-apiadminordersorder_id)          | 🛡️  | Delete a order                   |
 
 ---
 
@@ -518,7 +518,7 @@ List the orders of the logged-in user.
 |----------|--------|----------|------------------------------------------------|
 | `status` | `enum` | No       | Filter: `pending` \| `completed` \| `no_show`. |
 
-**Response** `200 OK` — `Reservation[]` (sorted by `pickup_date`, most recent first)
+**Response** `200 OK` — `Order[]` (sorted by `pickup_date`, most recent first)
 
 **Errors:** `401` not logged in · `403` account locked.
 
@@ -555,7 +555,7 @@ Order products and/or menus in advance for a given pickup day. Payment is made o
 }
 ```
 
-**Response** `201 Created` — `Reservation`
+**Response** `201 Created` — `Order`
 
 **Errors:**
 - `400` `pickup_date` is in the past or a closing day · menu not available on that date · not enough stock · empty order
@@ -566,7 +566,7 @@ Order products and/or menus in advance for a given pickup day. Payment is made o
 
 ---
 
-### `DELETE /api/user/orders/{reservation_id}`
+### `DELETE /api/user/orders/{order_id}`
 
 Cancel one of my orders. Only possible if it's still `pending` and the pickup date is not passed. The stock is restored.
 
@@ -580,13 +580,13 @@ Cancel one of my orders. Only possible if it's still `pending` and the pickup da
 
 **Path parameters**
 
-| Name             | Type      | Description     |
-|------------------|-----------|-----------------|
-| `reservation_id` | `integer` | Reservation id. |
+| Name       | Type      | Description |
+|------------|-----------|-------------|
+| `order_id` | `integer` | Order id.   |
 
 **Response** `204 No Content`
 
-**Errors:** `400` reservation not `pending` or pickup date passed · `401` not logged in · `403` locked account, or the reservation belongs to another user · `404` reservation not found.
+**Errors:** `400` order not `pending` or pickup date passed · `401` not logged in · `403` locked account, or the order belongs to another user · `404` order not found.
 
 ---
 
@@ -668,7 +668,7 @@ Delete a product.
 
 **Response** `204 No Content`
 
-**Errors:** `404` product not found · `409` product is used in a menu or in a `pending` reservation.
+**Errors:** `404` product not found · `409` product is used in a menu or in a `pending` order.
 
 ---
 
@@ -770,13 +770,13 @@ Delete a menu.
 
 **Response** `204 No Content`
 
-**Errors:** `404` menu not found · `409` menu is in a `pending` reservation.
+**Errors:** `404` menu not found · `409` menu is in a `pending` order.
 
 ---
 
 ### `POST /api/admin/closures`
 
-Declare a specific closing day. No reservation can be made for that day.
+Declare a specific closing day. No order can be made for that day.
 
 **Auth:** 🛡️ Admin
 
@@ -861,23 +861,23 @@ List all the orders (e.g. to prepare the orders of the day).
 | `status`      | `enum`    | No       | `pending` \| `completed` \| `no_show` |
 | `user_id`     | `integer` | No       | Only the orders of this user.   |
 
-**Response** `200 OK` — `Reservation[]`
+**Response** `200 OK` — `Order[]`
 
 **Errors:** `422` invalid query parameter.
 
 ---
 
-### `POST /api/admin/orders/{reservation_id}/check`
+### `POST /api/admin/orders/{order_id}/check`
 
-Check a reservation when the customer comes (or doesn't come) to pick it up. Payment is made at this moment, outside the app.
+Check a order when the customer comes (or doesn't come) to pick it up. Payment is made at this moment, outside the app.
 
 **Auth:** 🛡️ Admin
 
 **Path parameters**
 
-| Name             | Type      | Description     |
-|------------------|-----------|-----------------|
-| `reservation_id` | `integer` | Reservation id. |
+| Name       | Type      | Description |
+|------------|-----------|-------------|
+| `order_id` | `integer` | Order id.   |
 
 **Body**
 
@@ -889,27 +889,27 @@ Check a reservation when the customer comes (or doesn't come) to pick it up. Pay
 { "status": "completed" }
 ```
 
-**Response** `200 OK` — `Reservation` (updated)
+**Response** `200 OK` — `Order` (updated)
 
-**Errors:** `400` reservation is not `pending` anymore · `404` reservation not found · `422` invalid status.
+**Errors:** `400` order is not `pending` anymore · `404` order not found · `422` invalid status.
 
 ---
 
-### `DELETE /api/admin/orders/{reservation_id}`
+### `DELETE /api/admin/orders/{order_id}`
 
-Delete any reservation. If it was `pending`, the stock is restored.
+Delete any order. If it was `pending`, the stock is restored.
 
 **Auth:** 🛡️ Admin
 
 **Path parameters**
 
-| Name             | Type      | Description     |
-|------------------|-----------|-----------------|
-| `reservation_id` | `integer` | Reservation id. |
+| Name       | Type      | Description |
+|------------|-----------|-------------|
+| `order_id` | `integer` | Order id.   |
 
 **Response** `204 No Content`
 
-**Errors:** `404` reservation not found.
+**Errors:** `404` order not found.
 
 ---
 

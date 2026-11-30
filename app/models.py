@@ -1,7 +1,10 @@
 """Modèles SQLModel : correspondent aux tables de 4a-isi-projet-db/tables.sql."""
-from datetime import date, datetime
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
+
 from fastapi.security import OAuth2PasswordBearer
 from pydantic import field_validator, model_validator
+from sqlalchemy import DateTime
 from sqlmodel import Field, Relationship, SQLModel
 
 
@@ -320,6 +323,8 @@ class ClosureInput(SQLModel):
 
 
 # ---------- Modèles reservation ----------
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)  # pas de .isoformat()
 
 
 class Orders(SQLModel, table=True):
@@ -330,7 +335,10 @@ class Orders(SQLModel, table=True):
     total_price_cents: int
     status: str = "pending"
     reservation_date: datetime
-    created_at: datetime
+    created_at: datetime = Field(
+        default_factory=utcnow,
+        sa_type=DateTime(timezone=True),
+    )
 
 
 class OrdersItems(SQLModel, table=True):
@@ -418,9 +426,9 @@ class OrderInput(SQLModel):
     @field_validator("pickup_date")
     @classmethod
     def pickup_date_validator(cls, v):
-        if v < datetime.now():
-            raise ValueError("Pickup date must be in the future")
-        return v
+        if v.tzinfo is None:
+            v = v.replace(tzinfo=ZoneInfo("Europe/Paris"))
+        return v.astimezone(timezone.utc)
 
     @model_validator(mode="after")
     def quantity_validator(self):

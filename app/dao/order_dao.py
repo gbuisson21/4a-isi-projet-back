@@ -1,12 +1,16 @@
 from sqlmodel import select, Session
 
+from app.dao.menu_dao import MenuDAO
+from app.dao.product_dao import ProductDao
 from app.models import Orders, OrdersItems, OrdersMenus, OrderInput, OrderProductInput, \
-    OrderMenuInput
+    OrderMenuInput, ProductStockUpdateInput, OrderPublic, User
 
 
 class OrderDao:
-    def __init__(self, session: Session):
+    def __init__(self, session: Session, product_dao: ProductDao, menu_dao: MenuDAO):
         self.__session = session
+        self.__product_dao = product_dao
+        self.__menus_dao = menu_dao
 
     def get_order_by_user_id(self, user_id: int) -> list[Orders]:
         # va retourner un json liste des oder_menu et order_items
@@ -26,9 +30,9 @@ class OrderDao:
         orders_menus = self.__session.exec(query_menus).all()
         return list(orders_menus)
 
-    def create_order(self, order: OrderInput, totalPrice: int) -> Orders:
-        new_order = Orders(user_id=order.user_id, reservation_date=order.pickup_date, status="pending",
-                           total_price_cents=order.total_price_cents)
+    def create_order(self, order: OrderInput, totalPrice: int, user: User) -> Orders:
+        new_order = Orders(user_id=user.id, reservation_date=order.pickup_date, status="pending",
+                           total_price_cents=totalPrice)
         self.__session.add(new_order)
         self.__session.commit()
         self.__session.refresh(new_order)
@@ -36,22 +40,30 @@ class OrderDao:
 
     def add_products_to_order(self, o: Orders, products: list[OrderProductInput]):
         for p in products:
-            new_order_item = OrdersItems(order_id=o.id, product_id=p.product_id, quantity=p.quantity)
+            prod = self.__product_dao.get_by_id(p.product_id)
+            new_order_item = OrdersItems(order_id=o.id, product_id=p.product_id, quantity=p.quantity,
+                                         unit_price_cents=prod.price_cents)
             self.__session.add(new_order_item)
         self.__session.commit()
         self.__session.refresh(o)
 
     def add_menus_to_order(self, o: Orders, menus: list[OrderMenuInput]):
         for m in menus:
-            new_order_menu = OrdersMenus(order_id=o.id, menu_id=m.menu_id, quantity=m.quantity)
+            menu = self.__menus_dao.get_by_id(m.menu_id)
+            new_order_menu = OrdersMenus(order_id=o.id, menu_id=m.menu_id, quantity=m.quantity,
+                                         unit_price_cents=menu.price_cents)
             self.__session.add(new_order_menu)
         self.__session.commit()
         self.__session.refresh(o)
 
-    def update_stocks(self, o: OrderInput):
+    def update_stocks(self, o: OrderInput, add: bool):
         for p in o.products:
             product = self.__product_dao.get_by_id(p.product_id)
-            stock_update = ProductStockUpdateInput(stock=product.stock - p.quantity)
+            if add:
+                stock = product.stock + p.quantity
+            else:
+                stock = product.stock - p.quantity
+            stock_update = ProductStockUpdateInput(stock=stock)
             self.__product_dao.update_stock(p.product_id, stock_update)
 
         for m in o.menus:
@@ -59,5 +71,9 @@ class OrderDao:
 
             for p in menu.products:
                 product = self.__product_dao.get_by_id(p.id)
-                stock_update = ProductStockUpdateInput(stock=product.stock - 1)
+                if add:
+                    stock = product.stock + 1
+                else:
+                    stock = product.stock - 1
+                stock_update = ProductStockUpdateInput(stock=stock)
                 self.__product_dao.update_stock(p.id, stock_update)

@@ -97,7 +97,7 @@ def get_hash_service() -> HashService:
 
 
 def get_order_dao(session: SessionDep) -> OrderDao:
-    return OrderDao(session)
+    return OrderDao(session, get_product_dao(session), get_menu_dao(session))
 
 
 def get_order_service(session: SessionDep) -> OrderService:

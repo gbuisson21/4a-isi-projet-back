@@ -1,4 +1,4 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import HTTPException
 
@@ -35,7 +35,8 @@ class OrderService:
 
         user = self.__user_dao.get_user_by_id(item.user_id)
 
-        return OrderPublic(id=item.id, user=OrderUser(id=user.id, username=user.name), pickup_date=item.reservation_date, status=item.status,
+        return OrderPublic(id=item.id, user=OrderUser(id=user.id, username=user.name),
+                           pickup_date=item.reservation_date, status=item.status,
                            created_at=item.created_at, products=products_lines, menus=menus_lines,
                            total_price=item.total_price_cents / 100)
 
@@ -57,7 +58,7 @@ class OrderService:
         price = 0
         for p in order.products:
             product = self.__product_dao.get_by_id(p.product_id)
-            price += product.price * 100 * p.quantity
+            price += product.price_cents * p.quantity
 
         for m in order.menus:
             menu = self.__menus_dao.get_by_id(m.menu_id)
@@ -66,12 +67,13 @@ class OrderService:
         return price
 
     def create_order(self, order: OrderInput, user: User):
-        o = self.__order_dao.create_order(order, self.calculate_total_price_in_cents(order))
+        o = self.__order_dao.create_order(order, self.calculate_total_price_in_cents(order), user)
+
         self.__order_dao.add_products_to_order(o, order.products)
 
         self.__order_dao.add_menus_to_order(o, order.menus)
 
-        self.__order_dao.update_stocks(order)
+        self.__order_dao.update_stocks(order, False)
 
         return self.get_by_id(o)
 

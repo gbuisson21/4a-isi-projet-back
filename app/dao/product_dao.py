@@ -15,7 +15,7 @@ class ProductDao:
                 Product.id)).all()  # noqa: E712
         return [ProductPublic.from_db(product) for product in products]
 
-    def get_by_id(self, product_id: int):
+    def get_by_id(self, product_id: int) -> Product:
         """Détail d'un produit."""
         product = self.__session.get(Product, product_id)
         if product is None or not product.active:
