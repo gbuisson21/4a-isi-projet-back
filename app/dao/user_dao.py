@@ -1,7 +1,7 @@
 from fastapi import HTTPException
 from sqlmodel import select, Session
 
-from app.models import User, UserRegister, UserAuth, UserPublic
+from app.models import User, UserRegister, UserAuth, UserPublic, LockInput
 
 
 class UserDao:
@@ -27,8 +27,8 @@ class UserDao:
         return user
 
     def create_user(self, user_register: UserRegister, password_hash: str):
-        if not self.get_auth_by_username(user_register.name):
-            user = User(name=user_register.name, admin=False, locked=False)
+        if not self.get_auth_by_username(user_register.username):
+            user = User(name=user_register.username, admin=False, locked=False)
             self.session.add(user)
             self.session.commit()
             self.session.refresh(user)
@@ -36,7 +36,7 @@ class UserDao:
             if not user.id:
                 raise HTTPException(status_code=500, detail="Internal Error !")
 
-            user_auth = UserAuth(id=user.id, username=user_register.name, password_hash=password_hash)
+            user_auth = UserAuth(id=user.id, username=user_register.username, password_hash=password_hash)
 
             self.session.add(user_auth)
             self.session.commit()

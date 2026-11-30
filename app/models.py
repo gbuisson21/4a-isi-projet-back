@@ -66,7 +66,8 @@ class User(SQLModel, table=True):
     name: str
     admin: bool
     locked: bool
-    created_at: datetime
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc))
 
     def data(self):
         return {"id": self.id, "name": self.name, "admin": self.admin, "locked": self.locked,
@@ -118,15 +119,16 @@ class PlanningDay(SQLModel):
 
 
 class ClosurePublic(SQLModel):
+    """Format `Closure` d'API.md : { id, date, reason }."""
     id: int
-    closure_date: date
+    date: datetime.date
     reason: str | None = None
 
     @classmethod
-    def from_db(self, closure: Closure) -> "ClosurePublic":
-        return self(
+    def from_db(cls, closure: Closure) -> "ClosurePublic":
+        return cls(
             id=closure.id,
-            closure_date=closure.closing_date,
+            date=closure.closing_date,
             reason=closure.reason)
 
 
@@ -143,14 +145,14 @@ class TokenData(SQLModel):
 
 
 class UserRegister(SQLModel):
-    name: str
+    username: str
 
-    @field_validator("name")
+    @field_validator("username")
     @classmethod
-    def name_validator(cls, v):
+    def username_validator(cls, v):
         v = v.strip()
-        if len(v) < 3:
-            raise ValueError("Username is to short")
+        if not 3 <= len(v) <= 30:
+            raise ValueError("Username must be between 3 and 30 characters")
         return v
 
 
@@ -362,7 +364,7 @@ class MenuUpdateInput(SQLModel):
 
 class ClosureInput(SQLModel):
     date: str
-    reason: str | None
+    reason: str | None = None
 
     @field_validator("date")
     @classmethod
