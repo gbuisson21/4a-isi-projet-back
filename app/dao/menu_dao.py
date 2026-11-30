@@ -1,10 +1,11 @@
 from datetime import date
 
-from fastapi import HTTPException, Depends
+from fastapi import HTTPException
 from sqlmodel import select, Session
 
 from app.dao.product_dao import ProductDao
 from app.models import Menu, MenuPublic, MenuInput, MenuUpdateInput
+
 
 class MenuDAO:
     def __init__(self, session: Session, product_dao: ProductDao):

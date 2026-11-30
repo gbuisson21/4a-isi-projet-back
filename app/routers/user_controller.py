@@ -2,7 +2,7 @@ from fastapi import APIRouter
 
 from app.dependency import CurrentUserDep
 from app.dependency import UserServiceDep
-from app.models import RegisterResponse
+from app.models import RegisterResponse, UserPublic
 from app.models import UserRegister, UserLogin, UserChangePassword
 
 router = APIRouter(prefix="/api", tags=["public"])

@@ -121,7 +121,7 @@ class PlanningDay(SQLModel):
 class ClosurePublic(SQLModel):
     """Format `Closure` d'API.md : { id, date, reason }."""
     id: int
-    date: datetime.date
+    date: date
     reason: str | None = None
 
     @classmethod

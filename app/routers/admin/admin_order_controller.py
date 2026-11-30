@@ -3,7 +3,7 @@ from datetime import date
 from fastapi import APIRouter
 
 from app.dependency import CurrentAdminDep, OrderServiceDep
-from app.models import OrderPublic, OrderCheckInput, OrderTokenPublic
+from app.models import OrderPublic, OrderCheckInput
 
 router = APIRouter(prefix="/api/admin", tags=["admin", "orders"])
 

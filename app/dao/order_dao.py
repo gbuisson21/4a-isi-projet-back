@@ -43,7 +43,7 @@ class OrderDao:
 
     def add_products_to_order(self, o: Orders, products: list[OrderProductInput]):
         for p in products:
-            prod = self.__product_dao.get_by_id(p.product_id)
+            prod = self.__product_dao.get_db_by_id(p.product_id)
             new_order_item = OrdersItems(order_id=o.id, product_id=p.product_id, quantity=p.quantity,
                                          unit_price_cents=prod.price_cents)
             self.__session.add(new_order_item)

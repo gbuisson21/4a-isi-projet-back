@@ -1,7 +1,7 @@
 from fastapi import HTTPException
 from sqlmodel import select, Session
 
-from app.models import User, UserRegister, UserAuth, UserPublic, LockInput
+from app.models import User, UserRegister, UserAuth
 
 
 class UserDao:

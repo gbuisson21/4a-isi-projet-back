@@ -68,7 +68,7 @@ class OrderService:
     def calculate_total_price_in_cents(self, order: OrderInput) -> int:
         price = 0
         for p in order.products:
-            product = self.__product_dao.get_by_id(p.product_id)
+            product = self.__product_dao.get_db_by_id(p.product_id)
             price += product.price_cents * p.quantity
 
         for m in order.menus:
