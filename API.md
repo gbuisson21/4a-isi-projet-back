@@ -606,6 +606,35 @@ Cancel one of my orders. Only possible if it's still `pending` and the pickup da
 
 ---
 
+### `GET /api/user/orders/{order_id}/token`
+
+Returns the token representing the order
+
+**Auth:** 🔒 User
+
+**Headers**
+
+| Header          | Value                   |
+|-----------------|-------------------------|
+| `Authorization` | `Bearer <access_token>` |
+
+**Path parameters**
+
+| Name       | Type      | Description |
+|------------|-----------|-------------|
+| `order_id` | `integer` | Order id.   |
+
+**Response**
+```json
+{
+  "token": "{jwt_token}"
+}
+```
+
+**Errors:** `401` not logged in · `403` locked account, or the order belongs to another user · `404` order not found.
+
+---
+
 ## 3. Admin routes
 
 All routes below require:
