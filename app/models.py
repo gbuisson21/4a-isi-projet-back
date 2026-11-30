@@ -173,7 +173,7 @@ class UserPublic(SQLModel):
 
 class UserLockInput(SQLModel):
     locked: bool
-    
+
 
 class UserChangePassword(SQLModel):
     old_password: str
@@ -454,6 +454,9 @@ class OrderInput(SQLModel):
             raise ValueError("There must be at least one product or one menu in the order")
         return self
 
+
+class OrderTokenPublic(SQLModel):
+    token: str
 
 class OrderCheckInput(SQLModel):
     status: Literal["completed", "cancelled"]

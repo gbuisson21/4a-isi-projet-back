@@ -1,7 +1,7 @@
 import jwt
 from jwt import InvalidTokenError
 
-from app.models import User, TokenData
+from app.models import User, TokenData, Orders
 import os
 import datetime
 
@@ -11,7 +11,7 @@ class TokenService:
         self.ALGORITHM = "HS256"
         self.ACCESS_TOKEN_EXPIRE_MINUTES = datetime.timedelta(minutes=20)
 
-    def create_token(self, user: User):
+    def create_user_token(self, user: User):
         to_encode = user.user_token_data()
 
         expire = datetime.datetime.now(datetime.timezone.utc) + self.ACCESS_TOKEN_EXPIRE_MINUTES
@@ -33,7 +33,7 @@ class TokenService:
             raise InvalidTokenError() from exc
 
 
-    def parse_token(self, token: str) -> TokenData:
+    def parse_user_token(self, token: str) -> TokenData:
         payload = self.decode_access_token(token)
         try:
             username = payload.get("sub")
@@ -43,4 +43,15 @@ class TokenService:
             return TokenData(id=user_id, name=username, admin=admin, locked=locked)
         except (KeyError, ValueError):
             raise InvalidTokenError()
+
+
+    def create_order_token(self, order: Orders):
+        to_encode = order.to_token_data()
+
+        expire = order.reservation_date + self.ACCESS_TOKEN_EXPIRE_MINUTES
+
+        to_encode.update({"exp": expire})
+
+        encoded_jwt = jwt.encode(to_encode, self.__secret, algorithm=self.ALGORITHM)
+        return encoded_jwt
 
