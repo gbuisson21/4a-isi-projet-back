@@ -1,9 +1,11 @@
-from app.dao.user_dao import UserDao
-from app.models import UserRegister, UserLogin, UserChangePassword
-from app.services.token_service import TokenService
 from fastapi import HTTPException
+
+from app.dao.user_dao import UserDao
+from app.models import LoginResponse, UserPublic
+from app.models import UserRegister, UserLogin, UserChangePassword
 from app.services.hash_service import HashService
-from app.models import LoginResponse,UserPublic
+from app.services.token_service import TokenService
+
 
 class UserService:
     def __init__(self, dao : UserDao, token_service : TokenService, hash_service : HashService) -> None:
@@ -16,7 +18,7 @@ class UserService:
         password_hash = self.hash_service.hash(user_register.password)
         user = self.dao.create_user(user_register, password_hash)
         
-        return self.token_service.create_token(user)
+        return self.token_service.create_user_token(user)
 
 
     def login(self, user_login: UserLogin):
@@ -40,7 +42,7 @@ class UserService:
             role = "admin"
         else:
             role = "user"
-        token = self.token_service.create_token(user)
+        token = self.token_service.create_user_token(user)
 
         return LoginResponse(access_token=token, role=role)
 
@@ -64,8 +66,9 @@ class UserService:
 
         self.dao.change_password(id,password_hash)
 
-        
-        
+
+
+
 
     def set_locked(self, user_id: int, locked: bool):
         user = self.dao.get_user_by_id(user_id)

@@ -173,7 +173,7 @@ class UserPublic(SQLModel):
 
 class UserLockInput(SQLModel):
     locked: bool
-    
+
 
 class UserChangePassword(SQLModel):
     old_password: str
@@ -358,6 +358,12 @@ class Orders(SQLModel, table=True):
         sa_type=DateTime(timezone=True),
     )
 
+    def to_token_data(self):
+        return {
+            "sub": f"{self.id}",
+            "typ": "pickup"
+        }
+
 
 class OrdersItems(SQLModel, table=True):
     __tablename__ = "order_items"
@@ -455,5 +461,14 @@ class OrderInput(SQLModel):
         return self
 
 
+class OrderTokenPublic(SQLModel):
+    token: str
+
 class OrderCheckInput(SQLModel):
     status: Literal["completed", "cancelled"]
+    order: OrderTokenPublic
+
+
+class TokenOrderData(SQLModel):
+    id: int
+    type: str

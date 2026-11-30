@@ -6,16 +6,20 @@ from app.dao.menu_dao import MenuDAO
 from app.dao.order_dao import OrderDao
 from app.dao.product_dao import ProductDao
 from app.dao.user_dao import UserDao
-from app.models import OrderLine, Orders, OrderPublic, OrderUser, OrderInput, User, ProductStockUpdateInput, \
-    OrderProductInput, OrderMenuInput
+from app.models import OrderLine, OrderPublic, OrderUser, OrderInput, User, OrderTokenPublic, TokenOrderData, \
+    OrderCheckInput
+from app.models import OrderProductInput, OrderMenuInput
+from app.services.token_service import TokenService
 
 
 class OrderService:
-    def __init__(self, order_dao: OrderDao, product_dao: ProductDao, menu_dao: MenuDAO, user_dao: UserDao):
+    def __init__(self, order_dao: OrderDao, product_dao: ProductDao, menu_dao: MenuDAO, user_dao: UserDao,
+                 token_service: TokenService):
         self.__order_dao = order_dao
         self.__product_dao = product_dao
         self.__menus_dao = menu_dao
         self.__user_dao = user_dao
+        self.__token_service = token_service
 
     def get_by_id(self, order_id: int) -> OrderPublic:
         order = self.__order_dao.get_by_id(order_id)
@@ -100,11 +104,10 @@ class OrderService:
         )
         self.__order_dao.delete(order_id)
 
-
     def delete_order_by_admin(self, order_id):
         order = self.get_by_id(order_id)
 
-        
+
         self.__order_dao.delete(order_id)
 
 
@@ -114,9 +117,6 @@ class OrderService:
                 menus=[OrderMenuInput(menu_id=m.id, quantity=m.quantity) for m in order.menus],
                 restore=True,
             )
-
-
-
 
     def get_all_orders(self,pickup_date:date | None, user_id:int | None, status: str | None, page: int, size: int):
         all_orders = self.__order_dao.get_all_orders(pickup_date=pickup_date, user_id=user_id, status=status, page=page, size=size)
@@ -128,12 +128,45 @@ class OrderService:
         return all_order_public
 
 
-    def check_order(self, order_id: int, status: str):
-        order = self.get_by_id(order_id)
+    def check_order(self, check: OrderCheckInput):
+        order_data = self.__token_service.parse_order_token(check.order.token)
+
+        order = self.get_by_id(order_data.id)
 
         if order.status != "pending":
             raise HTTPException(status_code=400, detail="Order is not pending anymore")
 
-        self.__order_dao.update_status(order_id, status)
+        self.__order_dao.update_status(order_data.id, check.status)
 
-        return self.get_by_id(order_id)
+        return self.get_by_id(order_data.id)
+
+    def get_qrcode(self, user: User, order_id: int):
+        order = self.__order_dao.get_by_id(order_id)
+
+        if not order:
+            raise HTTPException(status_code=404, detail="Order not found")
+
+        if order.user_id != user.id:
+            raise HTTPException(status_code=403, detail="You are not authorized to view this order")
+
+        token = self.__token_service.create_order_token(order)
+
+        return OrderTokenPublic(token=token)
+
+    def verify_order(self, token: OrderTokenPublic):
+        data: TokenOrderData = self.__token_service.parse_order_token(token.token)
+        order = self.__order_dao.get_by_id(data.id)
+        if not order:
+            raise HTTPException(status_code=404, detail="Order not found")
+
+        order = self.__order_dao.check_order(order)
+        return order
+
+    def set_no_show(self, order_id):
+        order = self.get_by_id(order_id)
+
+        if not order:
+            raise HTTPException(status_code=404, detail="Order not found")
+
+
+        return self.__order_dao.no_show(order)
