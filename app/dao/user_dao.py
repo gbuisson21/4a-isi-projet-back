@@ -60,4 +60,10 @@ class UserDao:
         self.session.commit()
 
         
+    def set_locked(self, user: User, locked: bool):
+        user.locked = locked
+        self.session.add(user)
+        self.session.commit()
+        self.session.refresh(user)
+        return user
     
