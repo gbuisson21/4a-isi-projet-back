@@ -125,3 +125,4 @@ class OrderService:
         for item in all_orders:
             if item.id:
                 all_order_public.append(self.get_by_id(item.id))
+        return all_order_public
