@@ -157,6 +157,22 @@ class LoginResponse(SQLModel):
     role: str
 
 
+class UserPublic(SQLModel):
+    id: int
+    username: str
+    role: str
+    is_locked: bool
+
+    @classmethod
+    def from_db(cls, user: User) -> "UserPublic":
+        if user.admin:
+            role = "admin"
+        else:
+            role = "user"
+        return cls(id=user.id, username=user.name, role=role, is_locked=user.locked)
+
+    
+
 class UserChangePassword(SQLModel):
     old_password: str
     new_password: str

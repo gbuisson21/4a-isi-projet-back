@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException
 
 from app.database import db
-from app.models import UserRegister, UserLogin, UserChangePassword
+from app.models import UserRegister, UserLogin, UserChangePassword, UserPublic
 
 from email_validator import EmailNotValidError, validate_email
 
@@ -37,3 +37,8 @@ def login_user(user_login: UserLogin, service: UserServiceDep):
 def change_password_user(passwords: UserChangePassword, service: UserServiceDep, user: CurrentUserDep):
     if user.id:
         service.change_password(user.id, passwords)
+
+
+@router.get("/user/profile", response_model=UserPublic)
+def get_profile(user: CurrentUserDep):
+    return UserPublic.from_db(user)
