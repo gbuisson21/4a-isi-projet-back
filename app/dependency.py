@@ -5,17 +5,18 @@ from jwt import InvalidTokenError
 from sqlmodel import Session
 
 from app.dao.menu_dao import MenuDAO
+from app.dao.order_dao import OrderDao
 from app.dao.planning_dao import PlanningDao
 from app.dao.product_dao import ProductDao
+from app.dao.user_dao import UserDao
 from app.database import db
 from app.models import oauth2_scheme, TokenData, User
+from app.services.hash_service import HashService
 from app.services.menu_service import MenuService
+from app.services.order_service import OrderService
 from app.services.planning_service import PlanningService
 from app.services.product_service import ProductService
-from app.services.hash_service import HashService
 from app.services.token_service import TokenService
-
-from app.dao.user_dao import UserDao
 from app.services.user_service import UserService
 
 SessionDep = Annotated[Session, Depends(db.get_session)]
@@ -60,7 +61,7 @@ def get_user_service(session: SessionDep) -> UserService:
 
 def get_token_data(token: str = Depends(oauth2_scheme)) -> TokenData:
     try:
-        return get_token_service().parse_token(token)
+        return get_token_service().parse_user_token(token)
     except InvalidTokenError:
         raise HTTPException(
             status_code=401,
@@ -94,6 +95,14 @@ def get_hash_service() -> HashService:
     return HashService()
 
 
+def get_order_dao(session: SessionDep) -> OrderDao:
+    return OrderDao(session, get_product_dao(session), get_menu_dao(session))
+
+
+def get_order_service(session: SessionDep) -> OrderService:
+    return OrderService(get_order_dao(session), get_product_dao(session), get_menu_dao(session), get_user_dao(session), get_token_service())
+
+
 MenuDAODep = Annotated[MenuDAO, Depends(get_menu_dao)]
 MenuServiceDep = Annotated[MenuService, Depends(get_menu_service)]
 
@@ -113,3 +122,5 @@ HashServiceDep = Annotated[HashService, Depends(get_hash_service)]
 
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
 CurrentAdminDep = Annotated[User, Depends(get_current_admin)]
+
+OrderServiceDep = Annotated[OrderService, Depends(get_order_service)]

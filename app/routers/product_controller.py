@@ -1,13 +1,7 @@
-from typing import Annotated
+from fastapi import APIRouter
 
-from fastapi import APIRouter, Depends, HTTPException
-from sqlmodel import Session, select
-
-from app.database import db
 from app.dependency import ProductServiceDep
-from app.models import Product, ProductPublic
-
-
+from app.models import ProductPublic
 
 router = APIRouter(prefix="/api", tags=["public"])
 

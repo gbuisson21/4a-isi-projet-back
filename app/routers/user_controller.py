@@ -1,20 +1,17 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter
 
-from app.database import db
-from app.models import UserRegister, UserLogin, UserChangePassword, RegisterResponse
-
-from email_validator import EmailNotValidError, validate_email
-
-from app.dependency import UserServiceDep
 from app.dependency import CurrentUserDep
+from app.dependency import UserServiceDep
+from app.models import RegisterResponse, UserPublic
+from app.models import UserRegister, UserLogin, UserChangePassword
 
 router = APIRouter(prefix="/api", tags=["public"])
-
 
 
 @router.post("/user/register", response_model=RegisterResponse, status_code=201)
 def create_user(user_register : UserRegister, service  : UserServiceDep):
     return service.register(user_register)
+
 
 @router.post("/user/login")
 def login_user(user_login: UserLogin, service: UserServiceDep):
@@ -27,6 +24,6 @@ def change_password_user(passwords: UserChangePassword, service: UserServiceDep,
         service.change_password(user.id, passwords)
 
 
-@router.get("/user/profile", status_code=200)
+@router.get("/user/profile", status_code=200, response_model=UserPublic)
 def profile(service: UserServiceDep, user: CurrentUserDep):
     return service.get_profile(user)

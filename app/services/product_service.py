@@ -2,11 +2,9 @@ from app.dao.product_dao import ProductDao
 from app.models import ProductInput, ProductPublic, ProductUpdateInput, ProductStockUpdateInput
 
 
-
 class ProductService:
     def __init__(self, dao: ProductDao):
         self.__dao = dao
-
 
     def get_all(self, page: int, size: int):
         return self.__dao.get_all(page, size)
@@ -16,8 +14,6 @@ class ProductService:
 
     def create_product(self, product: ProductInput) -> ProductPublic:
         return self.__dao.create_product(product)
-
-    
 
     def update_product(self, id_product: int, product: ProductUpdateInput):
         return self.__dao.update_product(id_product, product)

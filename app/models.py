@@ -1,12 +1,12 @@
 """Modèles SQLModel : correspondent aux tables de 4a-isi-projet-db/tables.sql."""
-import datetime
-from datetime import date
-from typing import Any
+from datetime import date, datetime, timezone
+from zoneinfo import ZoneInfo
 
 from fastapi.security import OAuth2PasswordBearer
 from pydantic import field_validator, model_validator
+from sqlalchemy import DateTime
 from sqlmodel import Field, Relationship, SQLModel
-
+from typing import Literal
 
 # ---------- Tables ----------
 
@@ -66,8 +66,8 @@ class User(SQLModel, table=True):
     name: str
     admin: bool
     locked: bool
-    created_at: datetime.datetime = Field(
-        default_factory=lambda: datetime.datetime.now(datetime.timezone.utc))
+    created_at: datetime = Field(
+        default_factory=lambda: datetime.now(timezone.utc))
 
     def data(self):
         return {"id": self.id, "name": self.name, "admin": self.admin, "locked": self.locked,
@@ -79,8 +79,7 @@ class User(SQLModel, table=True):
         else:
             role = "user"
 
-        return {"id": self.id, "sub": self.name, "locked": self.locked,
-                "created_at": self.created_at.isoformat(), "role": role}
+        return {"id": self.id, "sub": self.name, "admin": self.admin, "locked": self.locked, "role": role}
 
 
 # ---------- Modèles de réponse (format d'API.md, prix en euros) ----------
@@ -122,7 +121,7 @@ class PlanningDay(SQLModel):
 class ClosurePublic(SQLModel):
     """Format `Closure` d'API.md : { id, date, reason }."""
     id: int
-    date: datetime.date
+    date: date
     reason: str | None = None
 
     @classmethod
@@ -168,6 +167,24 @@ class LoginResponse(SQLModel):
     role: str
 
 
+class UserPublic(SQLModel):
+    id: int
+    username: str
+    role: str
+    is_locked: bool
+
+    @classmethod
+    def from_db(cls, user: User) -> "UserPublic":
+        if user.admin:
+            role = "admin"
+        else:
+            role = "user"
+        return cls(id=user.id, username=user.name, role=role, is_locked=user.locked)
+
+class UserLockInput(SQLModel):
+    locked: bool
+
+
 class UserChangePassword(SQLModel):
     old_password: str
     new_password: str
@@ -187,7 +204,7 @@ class UserPublic(SQLModel):
     username: str
     role: str
     is_locked: bool
-    created_at: datetime.datetime
+    created_at: datetime
 
     @classmethod
     def from_db(self, user: User) -> "UserPublic":
@@ -357,5 +374,135 @@ class ClosureInput(SQLModel):
         return v.strip()
 
 
-class LockInput(SQLModel):
-    locked: bool
+# ---------- Modèles reservation ----------
+def utcnow() -> datetime:
+    return datetime.now(timezone.utc)  # pas de .isoformat()
+
+
+class Orders(SQLModel, table=True):
+    __tablename__ = "orders"
+
+    id: int | None = Field(default=None, primary_key=True)
+    user_id: int
+    total_price_cents: int
+    status: str = "pending"
+    reservation_date: datetime
+    created_at: datetime = Field(
+        default_factory=utcnow,
+        sa_type=DateTime(timezone=True),
+    )
+
+    def to_token_data(self):
+        return {
+            "sub": f"{self.id}",
+            "typ": "pickup"
+        }
+
+
+class OrdersItems(SQLModel, table=True):
+    __tablename__ = "order_items"
+
+    id: int | None = Field(default=None, primary_key=True)
+    order_id: int
+    product_id: int
+    quantity: int
+    unit_price_cents: int
+
+
+class OrdersMenus(SQLModel, table=True):
+    __tablename__ = "order_menu"
+
+    id: int | None = Field(default=None, primary_key=True)
+    order_id: int
+    menu_id: int
+    quantity: int
+    unit_price_cents: int
+
+
+class OrderUser(SQLModel):
+    id: int
+    username: str
+
+
+class OrderLine(SQLModel):
+    id: int
+    name: str
+    unit_price: float
+    quantity: int
+
+    @classmethod
+    def from_product(cls, orders_items: OrdersItems, product: Product) -> "OrderLine":
+        return cls(id=orders_items.product_id, name=product.name, unit_price=orders_items.unit_price_cents / 100,
+                   quantity=orders_items.quantity)
+
+    @classmethod
+    def from_menu(cls, orders_menus: OrdersMenus, menu: Menu) -> "OrderLine":
+        return cls(id=orders_menus.menu_id, name=menu.name, unit_price=orders_menus.unit_price_cents / 100,
+                   quantity=orders_menus.quantity)
+
+
+class OrderPublic(SQLModel):
+    id: int
+    user: OrderUser
+    pickup_date: datetime
+    status: str
+    created_at: datetime
+    products: list[OrderLine]
+    menus: list[OrderLine]
+    total_price: float
+
+
+class OrderProductInput(SQLModel):
+    product_id: int
+    quantity: int
+
+    @field_validator("quantity")
+    @classmethod
+    def quantity_validator(cls, v):
+        if v < 1:
+            raise ValueError("Quantity must be greater than 0")
+        return v
+
+
+class OrderMenuInput(SQLModel):
+    menu_id: int
+    quantity: int
+
+    @field_validator("quantity")
+    @classmethod
+    def quantity_validator(cls, v):
+        if v < 1:
+            raise ValueError("Quantity must be greater than 0")
+        return v
+
+
+class OrderInput(SQLModel):
+    pickup_date: datetime
+    products: list[OrderProductInput]
+    menus: list[OrderMenuInput]
+
+    @field_validator("pickup_date")
+    @classmethod
+    def pickup_date_validator(cls, v):
+        if v.tzinfo is None:
+            v = v.replace(tzinfo=ZoneInfo("Europe/Paris"))
+        return v.astimezone(timezone.utc)
+
+    @model_validator(mode="after")
+    def quantity_validator(self):
+        if len(self.products) == 0 and len(self.menus) == 0:
+            raise ValueError("There must be at least one product or one menu in the order")
+        return self
+
+
+class OrderTokenPublic(SQLModel):
+    token: str
+
+class OrderCheckInput(SQLModel):
+    status: Literal["completed", "cancelled"]
+    order: OrderTokenPublic
+
+
+class TokenOrderData(SQLModel):
+    id: int
+    type: str

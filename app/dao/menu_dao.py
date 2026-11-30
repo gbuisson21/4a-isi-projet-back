@@ -1,10 +1,11 @@
 from datetime import date
 
-from fastapi import HTTPException, Depends
+from fastapi import HTTPException
 from sqlmodel import select, Session
 
 from app.dao.product_dao import ProductDao
 from app.models import Menu, MenuPublic, MenuInput, MenuUpdateInput
+
 
 class MenuDAO:
     def __init__(self, session: Session, product_dao: ProductDao):
@@ -21,12 +22,12 @@ class MenuDAO:
         menus = self.__session.exec(query.order_by(Menu.id)).all()
         return [MenuPublic.from_db(menu) for menu in menus]
 
-    def get_by_id(self, menu_id: int) -> MenuPublic:
+    def get_by_id(self, menu_id: int) -> Menu:
         """Détail d'un menu."""
         menu = self.__session.get(Menu, menu_id)
         if menu is None or not menu.active:
             raise HTTPException(status_code=404, detail="Menu not found")
-        return MenuPublic.from_db(menu)
+        return menu
 
     def get_active_overlapping(self, start_date: date, end_date: date) -> list[Menu]:
         query = select(Menu).where(Menu.active.is_(True), Menu.start_date <= end_date,
