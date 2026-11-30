@@ -35,21 +35,21 @@ http://<host>:8000/api
 
 ### Headers
 
-| Header | Value | When | Description |
-|---|---|---|---|
-| `Content-Type` | `application/json` | Every request **with a body** (`POST`, `PUT`) | Format of the request body. |
-| `Accept` | `application/json` | Optional | Expected response format. Every response is JSON. |
-| `Authorization` | `Bearer <access_token>` | Every **🔒 User** and **🛡️ Admin** route | Token returned by [`POST /api/user/login`](#post-apiuserlogin). |
+| Header          | Value                   | When                                          | Description                                                     |
+|-----------------|-------------------------|-----------------------------------------------|-----------------------------------------------------------------|
+| `Content-Type`  | `application/json`      | Every request **with a body** (`POST`, `PUT`) | Format of the request body.                                     |
+| `Accept`        | `application/json`      | Optional                                      | Expected response format. Every response is JSON.               |
+| `Authorization` | `Bearer <access_token>` | Every **🔒 User** and **🛡️ Admin** route     | Token returned by [`POST /api/user/login`](#post-apiuserlogin). |
 
 Every response is sent with `Content-Type: application/json` (except `204 No Content`, which has no body).
 
 ### Authentication
 
-| Level | Meaning |
-|---|---|
-| 🌐 **Public** | No token needed. |
-| 🔒 **User** | Valid token required (role `user` **or** `admin`). The account must not be locked. |
-| 🛡️ **Admin** | Valid token required **and** role must be `admin`. |
+| Level         | Meaning                                                                            |
+|---------------|------------------------------------------------------------------------------------|
+| 🌐 **Public** | No token needed.                                                                   |
+| 🔒 **User**   | Valid token required (role `user` **or** `admin`). The account must not be locked. |
+| 🛡️ **Admin** | Valid token required **and** role must be `admin`.                                 |
 
 - The token is a **JWT** returned by the login route. It is stateless, so it works with several back-end instances behind the load balancer.
 - A locked account cannot log in (`403`), and its existing tokens are rejected (`403`).
@@ -57,17 +57,17 @@ Every response is sent with `Content-Type: application/json` (except `204 No Con
 
 ### Data types
 
-| Type | JSON | Example | Notes |
-|---|---|---|---|
-| `integer` | number | `12` | |
-| `number` | number | `8.50` | Prices, in euros, 2 decimals. |
-| `string` | string | `"Croque-monsieur"` | |
-| `boolean` | boolean | `true` | |
-| `date` | string | `"2026-11-20"` | ISO 8601, `YYYY-MM-DD`. |
-| `datetime` | string | `"2026-11-17T14:02:11"` | ISO 8601. |
-| `enum` | string | `"pending"` | One of the listed values. |
-| `T[]` | array | `[1, 2, 3]` | Array of `T`. |
-| `T \| null` | | `null` | Nullable field. |
+| Type        | JSON    | Example                 | Notes                         |
+|-------------|---------|-------------------------|-------------------------------|
+| `integer`   | number  | `12`                    |                               |
+| `number`    | number  | `8.50`                  | Prices, in euros, 2 decimals. |
+| `string`    | string  | `"Croque-monsieur"`     |                               |
+| `boolean`   | boolean | `true`                  |                               |
+| `date`      | string  | `"2026-11-20"`          | ISO 8601, `YYYY-MM-DD`.       |
+| `datetime`  | string  | `"2026-11-17T14:02:11"` | ISO 8601.                     |
+| `enum`      | string  | `"pending"`             | One of the listed values.     |
+| `T[]`       | array   | `[1, 2, 3]`             | Array of `T`.                 |
+| `T \| null` |         | `null`                  | Nullable field.               |
 
 ### Errors
 
@@ -92,14 +92,14 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 }
 ```
 
-| Code | Meaning | Typical case |
-|---|---|---|
-| `400` Bad Request | A business rule is not respected | Pickup date is a closing day, not enough stock… |
-| `401` Unauthorized | Missing, invalid or expired token / wrong credentials | No `Authorization` header |
-| `403` Forbidden | Authenticated but not allowed | User calling an admin route, locked account |
-| `404` Not Found | The resource doesn't exist | Unknown `product_id` |
-| `409` Conflict | Conflict with existing data | Username already taken |
-| `422` Unprocessable Entity | Body / params don't match the expected types | `"price": "abc"` |
+| Code                       | Meaning                                               | Typical case                                    |
+|----------------------------|-------------------------------------------------------|-------------------------------------------------|
+| `400` Bad Request          | A business rule is not respected                      | Pickup date is a closing day, not enough stock… |
+| `401` Unauthorized         | Missing, invalid or expired token / wrong credentials | No `Authorization` header                       |
+| `403` Forbidden            | Authenticated but not allowed                         | User calling an admin route, locked account     |
+| `404` Not Found            | The resource doesn't exist                            | Unknown `product_id`                            |
+| `409` Conflict             | Conflict with existing data                           | Username already taken                          |
+| `422` Unprocessable Entity | Body / params don't match the expected types          | `"price": "abc"`                                |
 
 ---
 
@@ -107,11 +107,11 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 
 ### `Product`
 
-| Field | Type | Description |
-|---|---|---|
-| `id` | `integer` | Unique identifier. |
-| `name` | `string` | Product name. |
-| `price` | `number` | Unit price in euros. |
+| Field   | Type      | Description                            |
+|---------|-----------|----------------------------------------|
+| `id`    | `integer` | Unique identifier.                     |
+| `name`  | `string`  | Product name.                          |
+| `price` | `number`  | Unit price in euros.                   |
 | `stock` | `integer` | Available quantity. `0` = unavailable. |
 
 ```json
@@ -120,14 +120,14 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 
 ### `Menu`
 
-| Field | Type | Description |
-|---|---|---|
-| `id` | `integer` | Unique identifier. |
-| `name` | `string` | Menu name. |
-| `price` | `number` | Menu price in euros. |
-| `start_date` | `date` | First day the menu is available. |
-| `end_date` | `date` | Last day the menu is available (= `start_date` for a one-day menu). |
-| `products` | `Product[]` | Products that make up the menu. |
+| Field        | Type        | Description                                                         |
+|--------------|-------------|---------------------------------------------------------------------|
+| `id`         | `integer`   | Unique identifier.                                                  |
+| `name`       | `string`    | Menu name.                                                          |
+| `price`      | `number`    | Menu price in euros.                                                |
+| `start_date` | `date`      | First day the menu is available.                                    |
+| `end_date`   | `date`      | Last day the menu is available (= `start_date` for a one-day menu). |
+| `products`   | `Product[]` | Products that make up the menu.                                     |
 
 ```json
 {
@@ -145,45 +145,45 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 
 ### `User`
 
-| Field | Type | Description |
-|---|---|---|
-| `id` | `integer` | Unique identifier. |
-| `username` | `string` | Unique username. |
-| `role` | `enum` | `user` \| `admin` |
-| `is_locked` | `boolean` | `true` if the account was locked by an admin. |
-| `created_at` | `datetime` | Account creation date. |
+| Field        | Type       | Description                                   |
+|--------------|------------|-----------------------------------------------|
+| `id`         | `integer`  | Unique identifier.                            |
+| `username`   | `string`   | Unique username.                              |
+| `role`       | `enum`     | `user` \| `admin`                             |
+| `is_locked`  | `boolean`  | `true` if the account was locked by an admin. |
+| `created_at` | `datetime` | Account creation date.                        |
 
 > The password (hashed) is **never** returned.
 
 ### `Closure`
 
-| Field | Type | Description |
-|---|---|---|
-| `id` | `integer` | Unique identifier. |
-| `date` | `date` | Closing day. |
+| Field    | Type             | Description                              |
+|----------|------------------|------------------------------------------|
+| `id`     | `integer`        | Unique identifier.                       |
+| `date`   | `date`           | Closing day.                             |
 | `reason` | `string \| null` | Optional reason (e.g. `"Bank holiday"`). |
 
 ### `Reservation`
 
-| Field | Type | Description |
-|---|---|---|
-| `id` | `integer` | Unique identifier. |
-| `user` | `{ id: integer, username: string }` | Owner of the reservation. |
-| `pickup_date` | `date` | Day the order will be picked up (and paid). |
-| `status` | `enum` | `pending` (not picked up yet) \| `completed` (picked up and paid) \| `no_show` (never picked up) |
-| `created_at` | `datetime` | Creation date. |
-| `products` | `ReservationLine[]` | Products ordered. |
-| `menus` | `ReservationLine[]` | Menus ordered. |
-| `total_price` | `number` | Total to pay on pickup (payment is **not** handled by the app). |
+| Field         | Type                                | Description                                                                                      |
+|---------------|-------------------------------------|--------------------------------------------------------------------------------------------------|
+| `id`          | `integer`                           | Unique identifier.                                                                               |
+| `user`        | `{ id: integer, username: string }` | Owner of the reservation.                                                                        |
+| `pickup_date` | `datetime`                          | Day the order will be picked up (and paid).                                                      |
+| `status`      | `enum`                              | `pending` (not picked up yet) \| `completed` (picked up and paid) \| `no_show` (never picked up) |
+| `created_at`  | `datetime`                          | Creation date.                                                                                   |
+| `products`    | `ReservationLine[]`                 | Products ordered.                                                                                |
+| `menus`       | `ReservationLine[]`                 | Menus ordered.                                                                                   |
+| `total_price` | `number`                            | Total to pay on pickup (payment is **not** handled by the app).                                  |
 
 `ReservationLine`:
 
-| Field | Type | Description |
-|---|---|---|
-| `id` | `integer` | Product or menu id. |
-| `name` | `string` | Product or menu name. |
-| `unit_price` | `number` | Price at the time of the reservation. |
-| `quantity` | `integer` | Quantity ordered (≥ 1). |
+| Field        | Type      | Description                           |
+|--------------|-----------|---------------------------------------|
+| `id`         | `integer` | Product or menu id.                   |
+| `name`       | `string`  | Product or menu name.                 |
+| `unit_price` | `number`  | Price at the time of the reservation. |
+| `quantity`   | `integer` | Quantity ordered (≥ 1).               |
 
 ```json
 {
@@ -204,44 +204,44 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 
 ### `PlanningDay`
 
-| Field | Type | Description |
-|---|---|---|
-| `date` | `date` | The day. |
-| `is_closed` | `boolean` | `true` if it's a closing day. |
-| `closure_reason` | `string \| null` | Reason of the closure, if any. |
-| `menus` | `Menu[]` | Menus available that day (empty if closed). |
+| Field            | Type             | Description                                 |
+|------------------|------------------|---------------------------------------------|
+| `date`           | `date`           | The day.                                    |
+| `is_closed`      | `boolean`        | `true` if it's a closing day.               |
+| `closure_reason` | `string \| null` | Reason of the closure, if any.              |
+| `menus`          | `Menu[]`         | Menus available that day (empty if closed). |
 
 ---
 
 ## Routes overview
 
-| # | Method | Route | Auth | Description |
-|---|---|---|---|---|
-| 1 | `GET` | [`/api/menus`](#get-apimenus) | 🌐 | List menus |
-| 1 | `GET` | [`/api/menus/{menu_id}`](#get-apimenusmenu_id) | 🌐 | Get one menu |
-| 1 | `GET` | [`/api/products`](#get-apiproducts) | 🌐 | List products |
-| 1 | `GET` | [`/api/products/{product_id}`](#get-apiproductsproduct_id) | 🌐 | Get one product |
-| 1 | `GET` | [`/api/planning`](#get-apiplanning) | 🌐 | Weekly planning (menus + closing days) |
-| 2 | `POST` | [`/api/user/register`](#post-apiuserregister) | 🌐 | Create an account |
-| 2 | `POST` | [`/api/user/login`](#post-apiuserlogin) | 🌐 | Log in |
-| 2 | `PUT` | [`/api/user/change-password`](#put-apiuserchange-password) | 🔒 | Change password |
-| 2 | `GET` | [`/api/user/profile`](#get-apiuserprofile) | 🔒 | Current user profile |
-| 2 | `GET` | [`/api/user/reservations`](#get-apiuserreservations) | 🔒 | List my reservations |
-| 2 | `POST` | [`/api/user/reservations`](#post-apiuserreservations) | 🔒 | Create a reservation |
-| 2 | `DELETE` | [`/api/user/reservations/{reservation_id}`](#delete-apiuserreservationsreservation_id) | 🔒 | Cancel my reservation |
-| 3 | `POST` | [`/api/admin/products`](#post-apiadminproducts) | 🛡️ | Create a product |
-| 3 | `PUT` | [`/api/admin/products/{product_id}`](#put-apiadminproductsproduct_id) | 🛡️ | Update a product |
-| 3 | `DELETE` | [`/api/admin/products/{product_id}`](#delete-apiadminproductsproduct_id) | 🛡️ | Delete a product |
-| 3 | `PUT` | [`/api/admin/products/{product_id}/stock`](#put-apiadminproductsproduct_idstock) | 🛡️ | Set stock / availability |
-| 3 | `POST` | [`/api/admin/menus`](#post-apiadminmenus) | 🛡️ | Create a menu |
-| 3 | `PUT` | [`/api/admin/menus/{menu_id}`](#put-apiadminmenusmenu_id) | 🛡️ | Update a menu |
-| 3 | `DELETE` | [`/api/admin/menus/{menu_id}`](#delete-apiadminmenusmenu_id) | 🛡️ | Delete a menu |
-| 3 | `POST` | [`/api/admin/closures`](#post-apiadminclosures) | 🛡️ | Add a closing day |
-| 3 | `DELETE` | [`/api/admin/closures/{closure_id}`](#delete-apiadminclosuresclosure_id) | 🛡️ | Remove a closing day |
-| 3 | `PUT` | [`/api/admin/users/{user_id}/lock`](#put-apiadminusersuser_idlock) | 🛡️ | Lock / unlock a user |
-| 3 | `GET` | [`/api/admin/reservations`](#get-apiadminreservations) | 🛡️ | List all reservations |
-| 3 | `POST` | [`/api/admin/reservations/{reservation_id}/check`](#post-apiadminreservationsreservation_idcheck) | 🛡️ | Check a reservation at pickup |
-| 3 | `DELETE` | [`/api/admin/reservations/{reservation_id}`](#delete-apiadminreservationsreservation_id) | 🛡️ | Delete a reservation |
+| # | Method   | Route                                                                                             | Auth | Description                            |
+|---|----------|---------------------------------------------------------------------------------------------------|------|----------------------------------------|
+| 1 | `GET`    | [`/api/menus`](#get-apimenus)                                                                     | 🌐   | List menus                             |
+| 1 | `GET`    | [`/api/menus/{menu_id}`](#get-apimenusmenu_id)                                                    | 🌐   | Get one menu                           |
+| 1 | `GET`    | [`/api/products`](#get-apiproducts)                                                               | 🌐   | List products                          |
+| 1 | `GET`    | [`/api/products/{product_id}`](#get-apiproductsproduct_id)                                        | 🌐   | Get one product                        |
+| 1 | `GET`    | [`/api/planning`](#get-apiplanning)                                                               | 🌐   | Weekly planning (menus + closing days) |
+| 2 | `POST`   | [`/api/user/register`](#post-apiuserregister)                                                     | 🌐   | Create an account                      |
+| 2 | `POST`   | [`/api/user/login`](#post-apiuserlogin)                                                           | 🌐   | Log in                                 |
+| 2 | `PUT`    | [`/api/user/change-password`](#put-apiuserchange-password)                                        | 🔒   | Change password                        |
+| 2 | `GET`    | [`/api/user/profile`](#get-apiuserprofile)                                                        | 🔒   | Current user profile                   |
+| 2 | `GET`    | [`/api/user/reservations`](#get-apiuserreservations)                                              | 🔒   | List my reservations                   |
+| 2 | `POST`   | [`/api/user/reservations`](#post-apiuserreservations)                                             | 🔒   | Create a reservation                   |
+| 2 | `DELETE` | [`/api/user/reservations/{reservation_id}`](#delete-apiuserreservationsreservation_id)            | 🔒   | Cancel my reservation                  |
+| 3 | `POST`   | [`/api/admin/products`](#post-apiadminproducts)                                                   | 🛡️  | Create a product                       |
+| 3 | `PUT`    | [`/api/admin/products/{product_id}`](#put-apiadminproductsproduct_id)                             | 🛡️  | Update a product                       |
+| 3 | `DELETE` | [`/api/admin/products/{product_id}`](#delete-apiadminproductsproduct_id)                          | 🛡️  | Delete a product                       |
+| 3 | `PUT`    | [`/api/admin/products/{product_id}/stock`](#put-apiadminproductsproduct_idstock)                  | 🛡️  | Set stock / availability               |
+| 3 | `POST`   | [`/api/admin/menus`](#post-apiadminmenus)                                                         | 🛡️  | Create a menu                          |
+| 3 | `PUT`    | [`/api/admin/menus/{menu_id}`](#put-apiadminmenusmenu_id)                                         | 🛡️  | Update a menu                          |
+| 3 | `DELETE` | [`/api/admin/menus/{menu_id}`](#delete-apiadminmenusmenu_id)                                      | 🛡️  | Delete a menu                          |
+| 3 | `POST`   | [`/api/admin/closures`](#post-apiadminclosures)                                                   | 🛡️  | Add a closing day                      |
+| 3 | `DELETE` | [`/api/admin/closures/{closure_id}`](#delete-apiadminclosuresclosure_id)                          | 🛡️  | Remove a closing day                   |
+| 3 | `PUT`    | [`/api/admin/users/{user_id}/lock`](#put-apiadminusersuser_idlock)                                | 🛡️  | Lock / unlock a user                   |
+| 3 | `GET`    | [`/api/admin/reservations`](#get-apiadminreservations)                                            | 🛡️  | List all reservations                  |
+| 3 | `POST`   | [`/api/admin/reservations/{reservation_id}/check`](#post-apiadminreservationsreservation_idcheck) | 🛡️  | Check a reservation at pickup          |
+| 3 | `DELETE` | [`/api/admin/reservations/{reservation_id}`](#delete-apiadminreservationsreservation_id)          | 🛡️  | Delete a reservation                   |
 
 ---
 
@@ -257,9 +257,9 @@ List the menus. Anyone can see them, without being logged in.
 
 **Query parameters**
 
-| Name | Type | Required | Description |
-|---|---|---|---|
-| `date` | `date` | No | Only return the menus available on this day (`start_date <= date <= end_date`). |
+| Name   | Type   | Required | Description                                                                     |
+|--------|--------|----------|---------------------------------------------------------------------------------|
+| `date` | `date` | No       | Only return the menus available on this day (`start_date <= date <= end_date`). |
 
 **Response** `200 OK` — `Menu[]`
 
@@ -288,9 +288,9 @@ Get the details of one menu.
 
 **Path parameters**
 
-| Name | Type | Description |
-|---|---|---|
-| `menu_id` | `integer` | Menu id. |
+| Name      | Type      | Description |
+|-----------|-----------|-------------|
+| `menu_id` | `integer` | Menu id.    |
 
 **Response** `200 OK` — `Menu`
 
@@ -323,8 +323,8 @@ Get one product.
 
 **Path parameters**
 
-| Name | Type | Description |
-|---|---|---|
+| Name         | Type      | Description |
+|--------------|-----------|-------------|
 | `product_id` | `integer` | Product id. |
 
 **Response** `200 OK` — `Product`
@@ -341,10 +341,10 @@ Get the planning, day by day: whether the place is open and which menus are avai
 
 **Query parameters**
 
-| Name | Type | Required | Default | Description |
-|---|---|---|---|---|
-| `start_date` | `date` | No | Monday of the current week | First day of the planning. |
-| `end_date` | `date` | No | `start_date` + 6 days | Last day of the planning. |
+| Name         | Type   | Required | Default                    | Description                |
+|--------------|--------|----------|----------------------------|----------------------------|
+| `start_date` | `date` | No       | Monday of the current week | First day of the planning. |
+| `end_date`   | `date` | No       | `start_date` + 6 days      | Last day of the planning.  |
 
 **Response** `200 OK` — `PlanningDay[]`
 
@@ -379,15 +379,15 @@ Create a standard user account. The password is **generated randomly by the serv
 
 **Headers**
 
-| Header | Value |
-|---|---|
+| Header         | Value              |
+|----------------|--------------------|
 | `Content-Type` | `application/json` |
 
 **Body**
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `username` | `string` | Yes | Unique username (3–30 characters). |
+| Field      | Type     | Required | Description                        |
+|------------|----------|----------|------------------------------------|
+| `username` | `string` | Yes      | Unique username (3–30 characters). |
 
 ```json
 { "username": "jdoe" }
@@ -395,11 +395,11 @@ Create a standard user account. The password is **generated randomly by the serv
 
 **Response** `201 Created`
 
-| Field | Type | Description |
-|---|---|---|
-| `id` | `integer` | New user id. |
-| `username` | `string` | Username. |
-| `password` | `string` | Generated password, shown **once**. |
+| Field      | Type      | Description                         |
+|------------|-----------|-------------------------------------|
+| `id`       | `integer` | New user id.                        |
+| `username` | `string`  | Username.                           |
+| `password` | `string`  | Generated password, shown **once**. |
 
 ```json
 { "id": 3, "username": "jdoe", "password": "k7Fq-2xPm-9Lzr" }
@@ -417,16 +417,16 @@ Log in with username and password. Returns the token to put in the `Authorizatio
 
 **Headers**
 
-| Header | Value |
-|---|---|
+| Header         | Value              |
+|----------------|--------------------|
 | `Content-Type` | `application/json` |
 
 **Body**
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `username` | `string` | Yes | Username. |
-| `password` | `string` | Yes | Password. |
+| Field      | Type     | Required | Description |
+|------------|----------|----------|-------------|
+| `username` | `string` | Yes      | Username.   |
+| `password` | `string` | Yes      | Password.   |
 
 ```json
 { "username": "jdoe", "password": "k7Fq-2xPm-9Lzr" }
@@ -434,11 +434,11 @@ Log in with username and password. Returns the token to put in the `Authorizatio
 
 **Response** `200 OK`
 
-| Field | Type | Description |
-|---|---|---|
-| `access_token` | `string` | JWT to send as `Authorization: Bearer <access_token>`. |
-| `token_type` | `string` | Always `"bearer"`. |
-| `role` | `enum` | `user` \| `admin` — lets the front show the admin pages. |
+| Field          | Type     | Description                                              |
+|----------------|----------|----------------------------------------------------------|
+| `access_token` | `string` | JWT to send as `Authorization: Bearer <access_token>`.   |
+| `token_type`   | `string` | Always `"bearer"`.                                       |
+| `role`         | `enum`   | `user` \| `admin` — lets the front show the admin pages. |
 
 ```json
 { "access_token": "eyJhbGciOiJIUzI1NiIs...", "token_type": "bearer", "role": "user" }
@@ -456,17 +456,17 @@ Change the password of the logged-in user.
 
 **Headers**
 
-| Header | Value |
-|---|---|
+| Header          | Value                   |
+|-----------------|-------------------------|
 | `Authorization` | `Bearer <access_token>` |
-| `Content-Type` | `application/json` |
+| `Content-Type`  | `application/json`      |
 
 **Body**
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `old_password` | `string` | Yes | Current password. |
-| `new_password` | `string` | Yes | New password (min. 8 characters, different from the old one). |
+| Field          | Type     | Required | Description                                                   |
+|----------------|----------|----------|---------------------------------------------------------------|
+| `old_password` | `string` | Yes      | Current password.                                             |
+| `new_password` | `string` | Yes      | New password (min. 8 characters, different from the old one). |
 
 ```json
 { "old_password": "k7Fq-2xPm-9Lzr", "new_password": "MyN3wP@ssword" }
@@ -486,8 +486,8 @@ Get the profile of the logged-in user.
 
 **Headers**
 
-| Header | Value |
-|---|---|
+| Header          | Value                   |
+|-----------------|-------------------------|
 | `Authorization` | `Bearer <access_token>` |
 
 **Response** `200 OK` — `User`
@@ -508,15 +508,15 @@ List the reservations of the logged-in user.
 
 **Headers**
 
-| Header | Value |
-|---|---|
+| Header          | Value                   |
+|-----------------|-------------------------|
 | `Authorization` | `Bearer <access_token>` |
 
 **Query parameters**
 
-| Name | Type | Required | Description |
-|---|---|---|---|
-| `status` | `enum` | No | Filter: `pending` \| `completed` \| `no_show`. |
+| Name     | Type   | Required | Description                                    |
+|----------|--------|----------|------------------------------------------------|
+| `status` | `enum` | No       | Filter: `pending` \| `completed` \| `no_show`. |
 
 **Response** `200 OK` — `Reservation[]` (sorted by `pickup_date`, most recent first)
 
@@ -532,18 +532,18 @@ Order products and/or menus in advance for a given pickup day. Payment is made o
 
 **Headers**
 
-| Header | Value |
-|---|---|
+| Header          | Value                   |
+|-----------------|-------------------------|
 | `Authorization` | `Bearer <access_token>` |
-| `Content-Type` | `application/json` |
+| `Content-Type`  | `application/json`      |
 
 **Body**
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `pickup_date` | `date` | Yes | Pickup day. Must be today or later, and not a closing day. |
-| `products` | `{ product_id: integer, quantity: integer }[]` | No* | Products to order. |
-| `menus` | `{ menu_id: integer, quantity: integer }[]` | No* | Menus to order. Each menu must be available on `pickup_date`. |
+| Field         | Type                                           | Required | Description                                                   |
+|---------------|------------------------------------------------|----------|---------------------------------------------------------------|
+| `pickup_date` | `date`                                         | Yes      | Pickup day. Must be today or later, and not a closing day.    |
+| `products`    | `{ product_id: integer, quantity: integer }[]` | No*      | Products to order.                                            |
+| `menus`       | `{ menu_id: integer, quantity: integer }[]`    | No*      | Menus to order. Each menu must be available on `pickup_date`. |
 
 \* At least one of `products` / `menus` must be non-empty. `quantity` ≥ 1.
 
@@ -574,14 +574,14 @@ Cancel one of my reservations. Only possible if it's still `pending` and the pic
 
 **Headers**
 
-| Header | Value |
-|---|---|
+| Header          | Value                   |
+|-----------------|-------------------------|
 | `Authorization` | `Bearer <access_token>` |
 
 **Path parameters**
 
-| Name | Type | Description |
-|---|---|---|
+| Name             | Type      | Description     |
+|------------------|-----------|-----------------|
 | `reservation_id` | `integer` | Reservation id. |
 
 **Response** `204 No Content`
@@ -594,10 +594,10 @@ Cancel one of my reservations. Only possible if it's still `pending` and the pic
 
 All routes below require:
 
-| Header | Value |
-|---|---|
+| Header          | Value                                             |
+|-----------------|---------------------------------------------------|
 | `Authorization` | `Bearer <access_token>` (of an **admin** account) |
-| `Content-Type` | `application/json` (only for routes with a body) |
+| `Content-Type`  | `application/json` (only for routes with a body)  |
 
 Common errors for every admin route: `401` not logged in · `403` not an admin.
 
@@ -609,10 +609,10 @@ Create a product.
 
 **Body**
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `name` | `string` | Yes | Product name. |
-| `price` | `number` | Yes | Unit price (≥ 0). |
+| Field   | Type      | Required         | Description          |
+|---------|-----------|------------------|----------------------|
+| `name`  | `string`  | Yes              | Product name.        |
+| `price` | `number`  | Yes              | Unit price (≥ 0).    |
 | `stock` | `integer` | No (default `0`) | Initial stock (≥ 0). |
 
 ```json
@@ -633,16 +633,16 @@ Update a product. Only the fields sent are modified.
 
 **Path parameters**
 
-| Name | Type | Description |
-|---|---|---|
+| Name         | Type      | Description |
+|--------------|-----------|-------------|
 | `product_id` | `integer` | Product id. |
 
 **Body**
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `name` | `string` | No | New name. |
-| `price` | `number` | No | New price (≥ 0). |
+| Field   | Type     | Required | Description      |
+|---------|----------|----------|------------------|
+| `name`  | `string` | No       | New name.        |
+| `price` | `number` | No       | New price (≥ 0). |
 
 ```json
 { "price": 1.80 }
@@ -662,8 +662,8 @@ Delete a product.
 
 **Path parameters**
 
-| Name | Type | Description |
-|---|---|---|
+| Name         | Type      | Description |
+|--------------|-----------|-------------|
 | `product_id` | `integer` | Product id. |
 
 **Response** `204 No Content`
@@ -680,15 +680,15 @@ Set the stock (availability) of a product. A stock of `0` makes the product unav
 
 **Path parameters**
 
-| Name | Type | Description |
-|---|---|---|
+| Name         | Type      | Description |
+|--------------|-----------|-------------|
 | `product_id` | `integer` | Product id. |
 
 **Body**
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `stock` | `integer` | Yes | New stock (≥ 0). |
+| Field   | Type      | Required | Description      |
+|---------|-----------|----------|------------------|
+| `stock` | `integer` | Yes      | New stock (≥ 0). |
 
 ```json
 { "stock": 0 }
@@ -708,13 +708,13 @@ Create a menu made of existing products, with its availability period (one day, 
 
 **Body**
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `name` | `string` | Yes | Menu name. |
-| `price` | `number` | Yes | Menu price (≥ 0). |
-| `start_date` | `date` | Yes | First day of availability. |
-| `end_date` | `date` | Yes | Last day of availability (≥ `start_date`). |
-| `product_ids` | `integer[]` | Yes | Ids of the products in the menu (at least 1). |
+| Field         | Type        | Required | Description                                   |
+|---------------|-------------|----------|-----------------------------------------------|
+| `name`        | `string`    | Yes      | Menu name.                                    |
+| `price`       | `number`    | Yes      | Menu price (≥ 0).                             |
+| `start_date`  | `date`      | Yes      | First day of availability.                    |
+| `end_date`    | `date`      | Yes      | Last day of availability (≥ `start_date`).    |
+| `product_ids` | `integer[]` | Yes      | Ids of the products in the menu (at least 1). |
 
 ```json
 {
@@ -740,9 +740,9 @@ Update a menu (name, price, products, availability dates). Only the fields sent 
 
 **Path parameters**
 
-| Name | Type | Description |
-|---|---|---|
-| `menu_id` | `integer` | Menu id. |
+| Name      | Type      | Description |
+|-----------|-----------|-------------|
+| `menu_id` | `integer` | Menu id.    |
 
 **Body** — same fields as [`POST /api/admin/menus`](#post-apiadminmenus), all optional.
 
@@ -764,9 +764,9 @@ Delete a menu.
 
 **Path parameters**
 
-| Name | Type | Description |
-|---|---|---|
-| `menu_id` | `integer` | Menu id. |
+| Name      | Type      | Description |
+|-----------|-----------|-------------|
+| `menu_id` | `integer` | Menu id.    |
 
 **Response** `204 No Content`
 
@@ -782,10 +782,10 @@ Declare a specific closing day. No reservation can be made for that day.
 
 **Body**
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `date` | `date` | Yes | Closing day. |
-| `reason` | `string` | No | Reason shown in the planning. |
+| Field    | Type     | Required | Description                   |
+|----------|----------|----------|-------------------------------|
+| `date`   | `date`   | Yes      | Closing day.                  |
+| `reason` | `string` | No       | Reason shown in the planning. |
 
 ```json
 { "date": "2026-12-25", "reason": "Christmas" }
@@ -809,8 +809,8 @@ Remove a closing day (the place is open again that day).
 
 **Path parameters**
 
-| Name | Type | Description |
-|---|---|---|
+| Name         | Type      | Description |
+|--------------|-----------|-------------|
 | `closure_id` | `integer` | Closure id. |
 
 **Response** `204 No Content`
@@ -827,15 +827,15 @@ Lock or unlock a user account (e.g. after repeated `no_show` reservations). A lo
 
 **Path parameters**
 
-| Name | Type | Description |
-|---|---|---|
+| Name      | Type      | Description                                            |
+|-----------|-----------|--------------------------------------------------------|
 | `user_id` | `integer` | User id (visible in the `user` field of reservations). |
 
 **Body**
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `locked` | `boolean` | Yes | `true` to lock, `false` to unlock. |
+| Field    | Type      | Required | Description                        |
+|----------|-----------|----------|------------------------------------|
+| `locked` | `boolean` | Yes      | `true` to lock, `false` to unlock. |
 
 ```json
 { "locked": true }
@@ -855,11 +855,11 @@ List all the reservations (e.g. to prepare the orders of the day).
 
 **Query parameters**
 
-| Name | Type | Required | Description |
-|---|---|---|---|
-| `pickup_date` | `date` | No | Only the reservations for this day. |
-| `status` | `enum` | No | `pending` \| `completed` \| `no_show` |
-| `user_id` | `integer` | No | Only the reservations of this user. |
+| Name          | Type      | Required | Description                           |
+|---------------|-----------|----------|---------------------------------------|
+| `pickup_date` | `date`    | No       | Only the reservations for this day.   |
+| `status`      | `enum`    | No       | `pending` \| `completed` \| `no_show` |
+| `user_id`     | `integer` | No       | Only the reservations of this user.   |
 
 **Response** `200 OK` — `Reservation[]`
 
@@ -875,15 +875,15 @@ Check a reservation when the customer comes (or doesn't come) to pick it up. Pay
 
 **Path parameters**
 
-| Name | Type | Description |
-|---|---|---|
+| Name             | Type      | Description     |
+|------------------|-----------|-----------------|
 | `reservation_id` | `integer` | Reservation id. |
 
 **Body**
 
-| Field | Type | Required | Description |
-|---|---|---|---|
-| `status` | `enum` | Yes | `completed` (picked up and paid) \| `no_show` (customer didn't come). |
+| Field    | Type   | Required | Description                                                           |
+|----------|--------|----------|-----------------------------------------------------------------------|
+| `status` | `enum` | Yes      | `completed` (picked up and paid) \| `no_show` (customer didn't come). |
 
 ```json
 { "status": "completed" }
@@ -903,8 +903,8 @@ Delete any reservation. If it was `pending`, the stock is restored.
 
 **Path parameters**
 
-| Name | Type | Description |
-|---|---|---|
+| Name             | Type      | Description     |
+|------------------|-----------|-----------------|
 | `reservation_id` | `integer` | Reservation id. |
 
 **Response** `204 No Content`
