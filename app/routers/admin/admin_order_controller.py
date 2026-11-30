@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 from datetime import date
 from app.dependency import CurrentAdminDep, OrderServiceDep
-from app.models import OrderPublic
+from app.models import OrderPublic, OrderCheckInput
 
 router = APIRouter(prefix="/api/admin", tags=["admin", "orders"])
 
@@ -14,3 +14,8 @@ def get_all_orders(service: OrderServiceDep, admin:CurrentAdminDep ,pickup_date:
 @router.delete("/orders/{order_id}", status_code=204)
 def delete_order(service: OrderServiceDep, order_id: int, admin: CurrentAdminDep):
     return service.delete_order_by_admin(order_id)
+
+
+@router.post("/orders/{order_id}/check", response_model=OrderPublic)
+def check_order(service: OrderServiceDep, order_id: int, check: OrderCheckInput, admin: CurrentAdminDep):
+    return service.check_order(order_id, check.status)

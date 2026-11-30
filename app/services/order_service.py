@@ -126,3 +126,14 @@ class OrderService:
             if item.id:
                 all_order_public.append(self.get_by_id(item.id))
         return all_order_public
+
+
+    def check_order(self, order_id: int, status: str):
+        order = self.get_by_id(order_id)
+
+        if order.status != "pending":
+            raise HTTPException(status_code=400, detail="Order is not pending anymore")
+
+        self.__order_dao.update_status(order_id, status)
+
+        return self.get_by_id(order_id)

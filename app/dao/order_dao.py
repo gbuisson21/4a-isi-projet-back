@@ -1,4 +1,5 @@
 from datetime import date, datetime, time, timedelta, timezone
+from fastapi import HTTPException
 
 from sqlmodel import select, Session
 
@@ -124,3 +125,12 @@ class OrderDao:
         orders = self.__session.exec(query).all()
 
         return list(orders)
+
+
+    def update_status(self, order_id: int, status: str):
+        order = self.get_by_id(order_id)
+        if order is None:
+            raise HTTPException(status_code=404, detail="Order not found")
+        order.status = status
+        self.__session.add(order)
+        self.__session.commit()
