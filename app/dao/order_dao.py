@@ -1,9 +1,9 @@
 from sqlmodel import select, Session
+from datetime import date, datetime, time, timedelta, timezone
 
 from app.dao.menu_dao import MenuDAO
 from app.dao.product_dao import ProductDao
-from app.models import Orders, OrdersItems, OrdersMenus, OrderInput, OrderProductInput, \
-    OrderMenuInput, ProductStockUpdateInput, OrderPublic, User
+from app.models import Orders, OrdersItems, OrdersMenus, OrderInput, OrderProductInput, Orders,OrderMenuInput, ProductStockUpdateInput, OrderPublic, User
 
 
 class OrderDao:
@@ -77,3 +77,24 @@ class OrderDao:
                     stock = product.stock - 1
                 stock_update = ProductStockUpdateInput(stock=stock)
                 self.__product_dao.update_stock(p.id, stock_update)
+
+    def get_all_orders(self,pickup_date:date | None, user_id:int | None, status: str | None, page: int, size: int)-> list[Orders] :
+
+        query = select(Orders)  # noqa: E712
+
+        if pickup_date is not None:
+            #permet de transformer un date en datetime
+            start = datetime.combine(pickup_date, time.min, tzinfo=timezone.utc)
+            end = start + timedelta(days=1)
+
+
+            query = query.where(Orders.reservation_date >= start, Orders.reservation_date < end)
+        if user_id is not None:
+            query = query.where(Orders.user_id == user_id)
+        if status is not None:
+            query = query.where(Orders.status == status)
+        
+        query = query.limit(size).offset(size * page)
+        orders = self.__session.exec(query).all()
+
+        return list(orders)

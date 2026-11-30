@@ -1,4 +1,4 @@
-from datetime import datetime, timezone
+from datetime import datetime, timezone,date
 
 from fastapi import HTTPException
 
@@ -77,3 +77,12 @@ class OrderService:
 
         return self.get_by_id(o)
 
+
+    def get_all_orders(self,pickup_date:date | None, user_id:int | None, status: str | None, page: int, size: int):
+        all_orders = self.__order_dao.get_all_orders(pickup_date=pickup_date, user_id=user_id, status=status, page=page, size=size)
+        all_order_public = []
+
+        for item in all_orders:
+            all_order_public.append(self.get_by_id(item))
+
+        return all_order_public
