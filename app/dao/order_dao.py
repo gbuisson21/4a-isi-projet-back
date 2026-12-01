@@ -1,4 +1,5 @@
 from datetime import date, datetime, time, timedelta, timezone
+from zoneinfo import ZoneInfo
 from fastapi import HTTPException
 
 from sqlmodel import select, Session
@@ -6,7 +7,7 @@ from sqlmodel import select, Session
 from app.dao.menu_dao import MenuDAO
 from app.dao.product_dao import ProductDao
 from app.models import OrdersItems, OrdersMenus, OrderInput, OrderProductInput, Orders, OrderMenuInput, \
-    ProductStockUpdateInput, User
+    ProductStockUpdateInput, User, Closure
 
 
 class OrderDao:
@@ -15,13 +16,19 @@ class OrderDao:
         self.__product_dao = product_dao
         self.__menus_dao = menu_dao
 
-    def get_order_by_user_id(self, user_id: int) -> list[Orders]:
-        # va retourner un json liste des oder_menu et order_items
-
+    def get_order_by_user_id(self, user_id: int, status: str | None = None) -> list[Orders]:
+        """Commandes d'un utilisateur (filtrées par statut si fourni), les plus récentes d'abord."""
         query_orders = select(Orders).where(Orders.user_id == user_id)
+        if status is not None:
+            query_orders = query_orders.where(Orders.status == status)
+        query_orders = query_orders.order_by(Orders.reservation_date.desc(), Orders.id.desc())
         orders = self.__session.exec(query_orders).all()
 
         return list(orders)
+
+    def is_closed(self, day: date) -> bool:
+        """La Kfet est-elle fermée ce jour-là (jour de fermeture déclaré par un admin) ?"""
+        return self.__session.exec(select(Closure).where(Closure.closing_date == day)).first() is not None
 
     def get_order_products(self, order_id: int) -> list[OrdersItems]:
         query_items = select(OrdersItems).where(OrdersItems.order_id == order_id)
@@ -72,33 +79,23 @@ class OrderDao:
         for m in menus:
             menu = self.__menus_dao.get_by_id(m.menu_id)
 
+            # Chaque menu commandé contient un exemplaire de chacun de ses produits
             for p in menu.products:
                 product = self.__product_dao.get_by_id(p.id)
                 if restore:
-                    stock = product.stock + 1
+                    stock = product.stock + m.quantity
                 else:
-                    stock = product.stock - 1
+                    stock = product.stock - m.quantity
                 stock_update = ProductStockUpdateInput(stock=stock)
                 self.__product_dao.update_stock(p.id, stock_update)
 
     def delete(self, order_id):
+        """Supprime la commande ; ses lignes partent avec (ON DELETE CASCADE).
+        Le stock n'est pas touché ici : c'est le service qui le restaure si besoin."""
         order = self.__session.get(Orders, order_id)
         if order:
             self.__session.delete(order)
             self.__session.commit()
-
-            for p in self.get_order_products(order.id):
-                product = self.__product_dao.get_by_id(p.product_id)
-                stock_update = ProductStockUpdateInput(stock=product.stock - p.quantity)
-                self.__product_dao.update_stock(p.product_id, stock_update)
-
-            for m in self.get_order_menus(order.id):
-                menu = self.__menus_dao.get_by_id(m.menu_id)
-
-                for p in menu.products:
-                    product = self.__product_dao.get_by_id(p.id)
-                    stock_update = ProductStockUpdateInput(stock=product.stock - 1)
-                    self.__product_dao.update_stock(p.id, stock_update)
 
     def get_by_id(self, order_id):
         query = select(Orders).where(Orders.id == order_id)
@@ -110,10 +107,11 @@ class OrderDao:
         query = select(Orders)  # noqa: E712
 
         if pickup_date is not None:
-            #permet de transformer un date en datetime
-            start = datetime.combine(pickup_date, time.min, tzinfo=timezone.utc)
-            end = start + timedelta(days=1)
-
+            # Un jour de retrait = de minuit à minuit heure de Paris. Les dates sont stockées en UTC
+            # (un retrait le 2 décembre est enregistré le 1er à 23h) : on convertit les bornes en UTC.
+            paris = ZoneInfo("Europe/Paris")
+            start = datetime.combine(pickup_date, time.min, tzinfo=paris).astimezone(timezone.utc)
+            end = datetime.combine(pickup_date + timedelta(days=1), time.min, tzinfo=paris).astimezone(timezone.utc)
 
             query = query.where(Orders.reservation_date >= start, Orders.reservation_date < end)
         if user_id is not None:
