@@ -170,7 +170,7 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 | `id`          | `integer`                           | Unique identifier.                                                                               |
 | `user`        | `{ id: integer, username: string }` | Owner of the order.                                                                              |
 | `pickup_date` | `datetime`                          | Day the order will be picked up (and paid).                                                      |
-| `status`      | `enum`                              | `pending` (not picked up yet) \| `completed` (picked up and paid) \| `no_show` (never picked up) |
+| `status`      | `enum`                              | `pending` (not picked up yet) \| `completed` (picked up and paid) \| `cancelled` (never picked up, or refused at the counter) — the database doesn't allow a `no_show` value |
 | `created_at`  | `datetime`                          | Creation date.                                                                                   |
 | `products`    | `OrderLine[]`                       | Products ordered.                                                                                |
 | `menus`       | `OrderLine[]`                       | Menus ordered.                                                                                   |
@@ -226,9 +226,10 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 | 2 | `POST`   | [`/api/user/login`](#post-apiuserlogin)                                                           | 🌐 | Log in                                 |
 | 2 | `PUT`    | [`/api/user/change-password`](#put-apiuserchange-password)                                        | 🔒 | Change password                        |
 | 2 | `GET`    | [`/api/user/profile`](#get-apiuserprofile)                                                        | 🔒 | Current user profile                   |
-| 2 | `GET`    | [`/api/user/reservations`](#get-apiuserreservations)                                              | 🔒 | List my reservations                   |
-| 2 | `POST`   | [`/api/user/reservations`](#post-apiuserreservations)                                             | 🔒 | Create a reservation                   |
-| 2 | `DELETE` | [`/api/user/reservations/{reservation_id}`](#delete-apiuserreservationsreservation_id)            | 🔒 | Cancel my reservation                  |
+| 2 | `GET`    | [`/api/user/orders`](#get-apiuserorders)                                                          | 🔒 | List my orders                         |
+| 2 | `POST`   | [`/api/user/orders`](#post-apiuserorders)                                                         | 🔒 | Create an order                        |
+| 2 | `DELETE` | [`/api/user/orders/{order_id}`](#delete-apiuserordersorder_id)                                    | 🔒 | Cancel my order                        |
+| 2 | `GET`    | [`/api/user/orders/{order_id}/token`](#get-apiuserordersorder_idtoken)                            | 🔒 | QR code token of my order              |
 | 3 | `POST`   | [`/api/admin/products`](#post-apiadminproducts)                                                   | 🛡️ | Create a product                       |
 | 3 | `PUT`    | [`/api/admin/products/{product_id}`](#put-apiadminproductsproduct_id)                             | 🛡️ | Update a product                       |
 | 3 | `DELETE` | [`/api/admin/products/{product_id}`](#delete-apiadminproductsproduct_id)                          | 🛡️ | Delete a product                       |
@@ -241,9 +242,10 @@ Validation errors (`422`, wrong type or missing field) are generated automatical
 | 3 | `DELETE` | [`/api/admin/closures/{closure_id}`](#delete-apiadminclosuresclosure_id)                          | 🛡️ | Remove a closing day                   |
 | 3 | `PUT`    | [`/api/admin/users/{user_id}/lock`](#put-apiadminusersuser_idlock)                                | 🛡️ | Lock / unlock a user                   |
 | 3 | `GET`    | [`/api/admin/users`](#get-apiadminusers)                                                          | 🛡️ | List all the users                     |
-| 3 | `GET`    | [`/api/admin/reservations`](#get-apiadminreservations)                                            | 🛡️ | List all reservations                  |
-| 3 | `POST`   | [`/api/admin/reservations/{reservation_id}/check`](#post-apiadminreservationsreservation_idcheck) | 🛡️ | Check a reservation at pickup          |
-| 3 | `DELETE` | [`/api/admin/reservations/{reservation_id}`](#delete-apiadminreservationsreservation_id)          | 🛡️ | Delete a reservation                   |
+| 3 | `GET`    | [`/api/admin/orders`](#get-apiadminorders)                                                        | 🛡️ | List all orders                        |
+| 3 | `POST`   | [`/api/admin/orders/check`](#post-apiadminorderscheck)                                            | 🛡️ | Check an order at pickup (QR code)     |
+| 3 | `POST`   | [`/api/admin/orders/{order_id}/no-show`](#post-apiadminordersorder_idno-show)                     | 🛡️ | Mark an order as not picked up         |
+| 3 | `DELETE` | [`/api/admin/orders/{order_id}`](#delete-apiadminordersorder_id)                                  | 🛡️ | Delete an order                        |
 
 ---
 
@@ -532,7 +534,7 @@ List the orders of the logged-in user.
 
 | Name     | Type   | Required | Description                                    |
 |----------|--------|----------|------------------------------------------------|
-| `status` | `enum` | No       | Filter: `pending` \| `completed` \| `no_show`. |
+| `status` | `enum` | No       | Filter: `pending` \| `completed` \| `cancelled`. |
 
 **Response** `200 OK` — `Order[]` (sorted by `pickup_date`, most recent first)
 
@@ -574,7 +576,7 @@ Order products and/or menus in advance for a given pickup day. Payment is made o
 **Response** `201 Created` — `Order`
 
 **Errors:**
-- `400` `pickup_date` is in the past or a closing day · menu not available on that date · not enough stock · empty order
+- `400` `pickup_date` is in the past or a closing day · menu not available on that date · not enough stock · empty order · same product or menu twice
 - `401` not logged in
 - `403` account locked
 - `404` a `product_id` or `menu_id` doesn't exist
@@ -608,7 +610,8 @@ Cancel one of my orders. Only possible if it's still `pending` and the pickup da
 
 ### `GET /api/user/orders/{order_id}/token`
 
-Returns the token representing the order
+Returns the signed token to put in the order's QR code. The admin sends it back to [`POST /api/admin/orders/check`](#post-apiadminorderscheck) at pickup.
+The token is valid until the end of the pickup day (midnight, Paris time).
 
 **Auth:** 🔒 User
 
@@ -891,7 +894,7 @@ Remove a closing day (the place is open again that day).
 
 ### `PUT /api/admin/users/{user_id}/lock`
 
-Lock or unlock a user account (e.g. after repeated `no_show` orders). A locked user can't log in or use 🔒 routes.
+Lock or unlock a user account (e.g. after repeated not picked up — `cancelled` — orders). A locked user can't log in or use 🔒 routes.
 
 **Auth:** 🛡️ Admin
 
@@ -919,7 +922,7 @@ Lock or unlock a user account (e.g. after repeated `no_show` orders). A locked u
 
 ### `GET /api/admin/users`
 
-Lock or unlock a user account (e.g. after repeated `no_show` reservations). A locked user can't log in or use 🔒 routes.
+Lock or unlock a user account (e.g. after repeated not picked up — `cancelled` — orders). A locked user can't log in or use 🔒 routes.
 
 **Auth:** 🛡️ Admin
 
@@ -957,8 +960,8 @@ List all the orders (e.g. to prepare the orders of the day).
 
 | Name          | Type      | Required | Description                           |
 | ------------- | --------- | -------- |---------------------------------------|
-| `pickup_date` | `date`    | No       | Only the orders for this day.         |
-| `status`      | `enum`    | No       | `pending` \| `completed` \| `no_show` |
+| `pickup_date` | `date`    | No       | Only the orders for this day (Paris time). |
+| `status`      | `enum`    | No       | `pending` \| `completed` \| `cancelled` |
 | `user_id`     | `integer` | No       | Only the orders of this user.         |
 
 
@@ -975,9 +978,9 @@ List all the orders (e.g. to prepare the orders of the day).
 
 ---
 
-### `POST /api/admin/orders/{order_id}/check`
+### `POST /api/admin/orders/check`
 
-Check a order when the customer comes (or doesn't come) to pick it up. Payment is made at this moment, outside the app.
+Check an order when the customer comes to pick it up, by scanning the QR code of the order (token from [`GET /api/user/orders/{order_id}/token`](#get-apiuserordersorder_idtoken)). Payment is made at this moment, outside the app.
 
 **Auth:** 🛡️ Admin
 
@@ -985,7 +988,7 @@ Check a order when the customer comes (or doesn't come) to pick it up. Payment i
 
 | Field    | Type               | Required | Description                                                           |
 |----------|--------------------|----------|-----------------------------------------------------------------------|
-| `status` | `enum`             | Yes      | `completed` (picked up and paid) \| `no_show` (customer didn't come). |
+| `status` | `enum`             | Yes      | `completed` (picked up and paid) \| `cancelled` (refused at the counter). |
 | `order`  | `OrderTokenPublic` | Yes      | The jwt token representing the order                                  |
 
 ```json
@@ -999,7 +1002,25 @@ Check a order when the customer comes (or doesn't come) to pick it up. Payment i
 
 **Response** `200 OK` — `Order` (updated)
 
-**Errors:** `400` order is not `pending` anymore · `404` order not found · `422` invalid status.
+**Errors:** `400` invalid or expired QR code, or order is not `pending` anymore · `404` order not found · `422` invalid status.
+
+---
+
+### `POST /api/admin/orders/{order_id}/no-show`
+
+Mark an order as not picked up (the customer didn't come, so there is no QR code to scan). The order becomes `cancelled`. The stock is not restored (the products were prepared).
+
+**Auth:** 🛡️ Admin
+
+**Path parameters**
+
+| Name       | Type      | Description |
+|------------|-----------|-------------|
+| `order_id` | `integer` | Order id.   |
+
+**Response** `200 OK` — `Order` (updated)
+
+**Errors:** `400` order is not `pending` anymore · `404` order not found.
 
 ---
 

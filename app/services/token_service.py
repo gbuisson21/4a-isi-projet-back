@@ -4,6 +4,11 @@ from jwt import InvalidTokenError
 from app.models import User, TokenData, Orders, TokenOrderData
 import os
 import datetime
+from zoneinfo import ZoneInfo
+
+from pydantic import ValidationError
+
+PICKUP_TIMEZONE = ZoneInfo("Europe/Paris")
 
 class TokenService:
     def __init__(self) -> None:
@@ -48,7 +53,14 @@ class TokenService:
     def create_order_token(self, order: Orders):
         to_encode = order.to_token_data()
 
-        expire = order.reservation_date + self.ACCESS_TOKEN_EXPIRE_MINUTES
+        # Le jeton reste valable jusqu'à la fin du jour de retrait (heure de Paris).
+        # reservation_date est stockée en UTC, parfois sans fuseau quand elle est relue depuis SQLite.
+        pickup = order.reservation_date
+        if pickup.tzinfo is None:
+            pickup = pickup.replace(tzinfo=datetime.timezone.utc)
+        pickup_day = pickup.astimezone(PICKUP_TIMEZONE).date()
+        expire = datetime.datetime.combine(pickup_day + datetime.timedelta(days=1), datetime.time.min,
+                                           tzinfo=PICKUP_TIMEZONE)
 
         to_encode.update({"exp": expire})
 
@@ -58,10 +70,11 @@ class TokenService:
     def parse_order_token(self, token: str) -> TokenOrderData:
         payload = self.decode_access_token(token)
         try:
-            order = payload.get("sub")
-            type = payload.get("typ")
-
-            return TokenOrderData(id=order, type=type)
-        except (KeyError, ValueError):
+            data = TokenOrderData(id=payload.get("sub"), type=payload.get("typ"))
+        except (KeyError, ValueError, ValidationError):
             raise InvalidTokenError()
+        # Un jeton de connexion (signé avec la même clé) ne doit pas servir de QR code
+        if data.type != "pickup":
+            raise InvalidTokenError()
+        return data
 

@@ -1,5 +1,5 @@
 import argparse
-from datetime import datetime
+from datetime import datetime, timezone
 
 from sqlmodel import select
 
@@ -37,7 +37,7 @@ def main():
         if result:
             raise ValueError("User already exists !")
 
-        user = User(name=username, admin=True, locked=False, created_at=datetime.now())
+        user = User(name=username, admin=True, locked=False, created_at=datetime.now(timezone.utc))
         session.add(user)
         session.commit()
         session.refresh(user)

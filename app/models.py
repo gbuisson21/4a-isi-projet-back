@@ -498,6 +498,11 @@ class OrderInput(SQLModel):
 class OrderTokenPublic(SQLModel):
     token: str
 
+# Statuts possibles d'une commande (contrainte CHECK de orders.status dans tables.sql).
+# « cancelled » = commande non retirée (client absent) ou refusée au comptoir.
+OrderStatus = Literal["pending", "completed", "cancelled"]
+
+
 class OrderCheckInput(SQLModel):
     status: Literal["completed", "cancelled"]
     order: OrderTokenPublic
