@@ -8,6 +8,7 @@ from sqlalchemy import DateTime
 from sqlmodel import Field, Relationship, SQLModel
 from typing import Literal
 
+
 # ---------- Tables ----------
 
 class MenuItem(SQLModel, table=True):
@@ -180,6 +181,7 @@ class UserPublic(SQLModel):
         else:
             role = "user"
         return cls(id=user.id, username=user.name, role=role, is_locked=user.locked)
+
 
 class UserLockInput(SQLModel):
     locked: bool
@@ -486,6 +488,8 @@ class OrderInput(SQLModel):
     def pickup_date_validator(cls, v):
         if v.tzinfo is None:
             v = v.replace(tzinfo=ZoneInfo("Europe/Paris"))
+        if v < datetime.now(ZoneInfo("Europe/Paris")):
+            raise ValueError("Pickup date must be in the future")
         return v.astimezone(timezone.utc)
 
     @model_validator(mode="after")
@@ -497,6 +501,7 @@ class OrderInput(SQLModel):
 
 class OrderTokenPublic(SQLModel):
     token: str
+
 
 # Statuts possibles d'une commande (contrainte CHECK de orders.status dans tables.sql).
 # « cancelled » = commande non retirée (client absent) ou refusée au comptoir.
