@@ -1,7 +1,7 @@
 import jwt
 from jwt import InvalidTokenError
 
-from app.models import User, TokenData, Orders, TokenOrderData
+from app.models import User, TokenData, Orders, TokenOrderData, RefreshTokenData
 import os
 import datetime
 from zoneinfo import ZoneInfo
@@ -9,6 +9,7 @@ from zoneinfo import ZoneInfo
 from pydantic import ValidationError
 
 PICKUP_TIMEZONE = ZoneInfo("Europe/Paris")
+
 
 class TokenService:
     def __init__(self) -> None:
@@ -21,7 +22,7 @@ class TokenService:
 
         expire = datetime.datetime.now(datetime.timezone.utc) + self.ACCESS_TOKEN_EXPIRE_MINUTES
 
-        to_encode.update({ "exp": expire})
+        to_encode.update({"exp": expire, "typ": "access"})
 
         encoded_jwt = jwt.encode(to_encode, self.__secret, algorithm=self.ALGORITHM)
         return encoded_jwt
@@ -30,13 +31,11 @@ class TokenService:
     def is_admin(cls, token: TokenData):
         return token.admin and not token.locked
 
-
     def decode_access_token(self, token: str) -> dict:
         try:
             return jwt.decode(token, self.__secret, algorithms=[self.ALGORITHM])
         except jwt.PyJWTError as exc:
             raise InvalidTokenError() from exc
-
 
     def parse_user_token(self, token: str) -> TokenData:
         payload = self.decode_access_token(token)
@@ -45,10 +44,12 @@ class TokenService:
             user_id = payload.get("id")
             admin = payload.get("role")
             locked = payload.get("locked")
+
+            if payload.get("typ") != "access":
+                raise InvalidTokenError()
             return TokenData(id=user_id, name=username, admin=admin == "admin", locked=locked)
         except (KeyError, ValueError):
             raise InvalidTokenError()
-
 
     def create_order_token(self, order: Orders):
         to_encode = order.to_token_data()
@@ -78,3 +79,23 @@ class TokenService:
             raise InvalidTokenError()
         return data
 
+    def create_refresh_token(self, user: User):
+        expire = datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(days=30)
+
+        to_encode = {"sub": f"{user.id}", "exp": expire, "typ": "refresh"}
+
+        encoded_jwt = jwt.encode(to_encode, self.__secret, algorithm=self.ALGORITHM)
+        return encoded_jwt
+
+    def parse_refresh_token(self, token: str) -> RefreshTokenData:
+        payload = self.decode_access_token(token)
+        try:
+            user_id = payload.get("sub")
+            typ = payload.get("typ")
+
+            if typ != "refresh":
+                raise InvalidTokenError()
+
+            return RefreshTokenData(sub=f"{user_id}", typ=typ)
+        except (KeyError, ValueError):
+            raise InvalidTokenError()

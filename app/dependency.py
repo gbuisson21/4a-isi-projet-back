@@ -10,7 +10,7 @@ from app.dao.planning_dao import PlanningDao
 from app.dao.product_dao import ProductDao
 from app.dao.user_dao import UserDao
 from app.database import db
-from app.models import oauth2_scheme, TokenData, User
+from app.models import oauth2_scheme, TokenData, User, RefreshTokenData
 from app.services.hash_service import HashService
 from app.services.menu_service import MenuService
 from app.services.order_service import OrderService
@@ -82,6 +82,30 @@ def get_current_user(session: SessionDep, token_data: TokenData = Depends(get_to
     return user
 
 
+def get_token_refresh_data(token: str = Depends(oauth2_scheme)) -> RefreshTokenData:
+    try:
+        return get_token_service().parse_refresh_token(token)
+    except InvalidTokenError:
+        raise HTTPException(
+            status_code=401,
+            detail="Token invalide ou expiré",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+
+
+def get_current_user_refresh(session: SessionDep,
+                             token_data: RefreshTokenData = Depends(get_token_refresh_data)) -> User:
+    dao = get_user_dao(session=session)
+    user = dao.get_user_by_id(int(token_data.sub))
+    if not user:
+        raise HTTPException(status_code=401, detail="Token invalide ou expiré",
+                            headers={"WWW-Authenticate": "Bearer"}, )
+    if user.locked:
+        raise HTTPException(status_code=403, detail="Account locked")
+
+    return user
+
+
 def get_current_admin(session: SessionDep, token_data: TokenData = Depends(get_token_data)) -> User:
     user = get_current_user(session=session, token_data=token_data)
 
@@ -100,7 +124,8 @@ def get_order_dao(session: SessionDep) -> OrderDao:
 
 
 def get_order_service(session: SessionDep) -> OrderService:
-    return OrderService(get_order_dao(session), get_product_dao(session), get_menu_dao(session), get_user_dao(session), get_token_service())
+    return OrderService(get_order_dao(session), get_product_dao(session), get_menu_dao(session), get_user_dao(session),
+                        get_token_service())
 
 
 MenuDAODep = Annotated[MenuDAO, Depends(get_menu_dao)]
@@ -121,6 +146,7 @@ UserServiceDep = Annotated[UserService, Depends(get_user_service)]
 HashServiceDep = Annotated[HashService, Depends(get_hash_service)]
 
 CurrentUserDep = Annotated[User, Depends(get_current_user)]
+CurrentUserRefreshDep = Annotated[User, Depends(get_current_user_refresh)]
 CurrentAdminDep = Annotated[User, Depends(get_current_admin)]
 
 OrderServiceDep = Annotated[OrderService, Depends(get_order_service)]

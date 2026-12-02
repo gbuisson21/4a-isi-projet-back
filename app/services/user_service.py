@@ -41,8 +41,9 @@ class UserService:
         else:
             role = "user"
         token = self.token_service.create_user_token(user)
+        refresh_token = self.token_service.create_refresh_token(user)
 
-        return LoginResponse(access_token=token, role=role)
+        return LoginResponse(access_token=token, refresh_token=refresh_token, role=role)
 
     def change_password(self, id: int, passwords: UserChangePassword):
         # check que old_password est le bon
@@ -79,3 +80,17 @@ class UserService:
             raise HTTPException(status_code=400, detail="An admin account cannot be locked")
 
         return UserPublic.from_db(self.__dao.set_locked(user, locked))
+
+    def refresh_token(self, user: User):
+        if not user:
+            raise HTTPException(status_code=401, detail="Not logged in !")
+
+        token = self.token_service.create_user_token(user)
+        refresh_token = self.token_service.create_refresh_token(user)
+
+        if user.admin:
+            role = "admin"
+        else:
+            role = "user"
+
+        return LoginResponse(access_token=token, refresh_token=refresh_token, role=role)

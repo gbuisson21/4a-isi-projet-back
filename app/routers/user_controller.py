@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
-from app.dependency import CurrentUserDep
+from app.dependency import CurrentUserDep, CurrentUserRefreshDep
 from app.dependency import UserServiceDep
-from app.models import RegisterResponse, UserPublic
+from app.models import RegisterResponse, UserPublic, LoginResponse
 from app.models import UserRegister, UserLogin, UserChangePassword
 
 router = APIRouter(prefix="/api", tags=["public"])
@@ -27,3 +27,8 @@ def change_password_user(passwords: UserChangePassword, service: UserServiceDep,
 @router.get("/user/profile", status_code=200, response_model=UserPublic)
 def profile(service: UserServiceDep, user: CurrentUserDep):
     return service.get_profile(user)
+
+
+@router.get("/user/refresh", status_code=200, response_model=LoginResponse)
+def refresh_token(service: UserServiceDep, token: CurrentUserRefreshDep):
+    return service.refresh_token(token)

@@ -145,6 +145,16 @@ class TokenData(SQLModel):
     locked: bool
 
 
+class RefreshToken(SQLModel):
+    refresh_token: str
+    token_type: str
+
+
+class RefreshTokenData(SQLModel):
+    sub: str
+    typ: str
+
+
 class UserRegister(SQLModel):
     username: str
 
@@ -164,6 +174,7 @@ class UserLogin(SQLModel):
 
 class LoginResponse(SQLModel):
     access_token: str
+    refresh_token: str
     token_type: str = "bearer"
     role: str
 

@@ -17,7 +17,7 @@ class ProductDao:
 
     def get_by_id(self, product_id: int) -> Product:
         """Détail d'un produit."""
-        return ProductPublic.from_db(self.get_db_by_id(product_id))
+        return self.get_db_by_id(product_id)
 
     def get_db_by_id(self, product_id: int) -> Product:
         """Produit actif de la table (pour les relations, ex. produits d'un menu) ; 404 sinon."""

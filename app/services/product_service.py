@@ -10,7 +10,7 @@ class ProductService:
         return self.__dao.get_all(page, size)
 
     def get_by_id(self, product_id: int):
-        return self.__dao.get_by_id(product_id)
+        return ProductPublic.from_db(self.__dao.get_by_id(product_id))
 
     def create_product(self, product: ProductInput) -> ProductPublic:
         return self.__dao.create_product(product)
